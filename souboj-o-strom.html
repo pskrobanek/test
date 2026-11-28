@@ -1,3 +1,8 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Souboj o strom</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -270,11 +275,26 @@
     .star, .owl { animation: none; }
     .msg.pop, .start.wiggle, .pts.up, .bonus.live { animation: none; }
   }
+
+  /* odkaz zpět na rozcestník her */
+  .back {
+    display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+    margin-bottom: 6px; padding: 5px 12px 6px; border-radius: 999px;
+    background: rgba(255, 255, 255, .1); border: 2px solid rgba(255, 255, 255, .22);
+    color: inherit; font-weight: 800; font-size: .95rem; line-height: 1.1; text-decoration: none;
+  }
+  .back:hover { background: rgba(255, 255, 255, .18); }
+  .back:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  [hidden] { display: none !important; }
+  body { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 </style>
+</head>
+<body>
 
 <div class="app">
   <header class="top">
     <div class="brand">
+<a class="back" href="index.html">← Všechny hry</a>
       <h1>Souboj o&nbsp;<span>strom</span></h1>
       <p class="sub">Dvě příšery třesou jedním stromem. Silnější vyhraje, slabší umře.</p>
     </div>
@@ -1423,3 +1443,5 @@
   requestAnimationFrame(frame);
 })();
 </script>
+</body>
+</html>

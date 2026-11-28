@@ -1,0 +1,1123 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Příšerné počty</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<style>
+  /* Layout: noc nad bažinou. Dva útesy, mezi nimi zelený sliz, příšery přetahují lano. Nad scénou ukazatel přetahované, pod ní čtyři odpovědi pro každého hráče a START uprostřed. */
+  :root {
+    --sky-top: #0b1830;
+    --sky-mid: #173452;
+    --sky-low: #2a5662;
+    --moon: #f6f0c8;
+    --rock: #3a3450;
+    --rock-deep: #242036;
+    --grass: #3f7a4a;
+    --slime: #86e57a;
+    --slime-deep: #2b7438;
+    --ink: #f3f7ee;
+    --ink-soft: #c5d6d4;
+    --night: #08121f;
+    --panel: rgba(8, 18, 31, .74);
+    --line: rgba(243, 247, 238, .2);
+    --gold: #ffcf3a;
+    --gold-deep: #b98a12;
+    --good: #86e57a;
+    --good-deep: #2b7438;
+    --bad: #ff6b7a;
+    --bone: #f5e9cc;
+    --font-display: "Baloo 2", "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background-color: var(--night);
+    background-image: radial-gradient(120% 70% at 50% 0%, #17304a 0%, var(--night) 70%);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-weight: 600;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button { font-family: inherit; }
+  [hidden] { display: none !important; }
+  .app {
+    box-sizing: border-box;
+    max-width: 1000px;
+    min-height: 100%;
+    margin: 0 auto;
+    padding-block: 10px 18px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* hlavička */
+  .top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; }
+  .brand { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+  .back {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-bottom: 6px; padding: 5px 12px 6px; border-radius: 999px;
+    background: rgba(255, 255, 255, .1); border: 2px solid var(--line);
+    color: inherit; font-weight: 800; font-size: .95rem; line-height: 1.1; text-decoration: none;
+  }
+  .back:hover { background: rgba(255, 255, 255, .18); }
+  h1 { margin: 0; font-weight: 800; font-size: clamp(1.8rem, 6.4vw, 2.8rem); line-height: .95; letter-spacing: .01em; text-wrap: balance; }
+  h1 span { color: var(--slime); }
+  .sub { margin: 4px 0 0; color: var(--ink-soft); font-size: 1rem; line-height: 1.3; max-width: 50ch; text-wrap: balance; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--panel); border: 2px solid var(--line); }
+  .seg button, .chip {
+    appearance: none; border: 0; cursor: pointer;
+    font-weight: 800; font-size: .95rem; line-height: 1;
+    padding: 8px 12px; border-radius: 999px;
+    color: var(--ink); background: transparent;
+  }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--night); }
+  .chip { border: 2px solid var(--line); background: var(--panel); }
+  .seg button:disabled, .chip:disabled { opacity: .45; cursor: default; }
+
+  /* ukazatel přetahované */
+  .tug { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+  .who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .who.right { align-items: flex-end; text-align: right; }
+  .who .name { font-weight: 800; font-size: 1.15rem; line-height: 1; color: var(--mc); }
+  .who .score { font-size: .85rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .track {
+    position: relative; height: 26px; border-radius: 999px;
+    background:
+      linear-gradient(90deg, var(--mcL) 0 6%, transparent 6% 94%, var(--mcR) 94%),
+      rgba(243, 247, 238, .1);
+    border: 2px solid var(--line);
+  }
+  .track .mid { position: absolute; left: 50%; top: 3px; bottom: 3px; width: 2px; margin-left: -1px; background: var(--line); }
+  .track .tick { position: absolute; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: rgba(243, 247, 238, .28); }
+  .knot {
+    position: absolute; top: 50%; left: 50%;
+    width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%;
+    background: var(--bad); border: 3px solid var(--ink);
+    box-shadow: 0 0 10px rgba(255, 107, 122, .7);
+    transition: left .45s cubic-bezier(.3, 1.4, .5, 1);
+  }
+
+  /* scéna */
+  .stage {
+    position: relative;
+    width: 100%;
+    width: min(100%, max(320px, calc((100vh - 430px) * 1.739)));
+    width: min(100%, max(320px, calc((100dvh - 430px) * 1.739)));
+    max-width: 100%;
+    aspect-ratio: 800 / 460;
+    margin-inline: auto;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 2px solid var(--line);
+    background: var(--sky-top);
+  }
+  .stage svg { display: block; width: 100%; height: 100%; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .board {
+    position: absolute; left: 50%; top: 3%;
+    transform: translateX(-50%);
+    max-width: 78%;
+    padding: 4px 20px 6px;
+    border-radius: 18px;
+    background: var(--panel);
+    border: 2px solid var(--bc, transparent);
+    text-align: center;
+    pointer-events: none;
+  }
+  .board.pop { animation: pop .35s cubic-bezier(.3,1.6,.5,1); }
+  .board .big { font-weight: 800; font-size: clamp(1.6rem, 7vw, 4rem); line-height: 1.05; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--bigc, var(--ink)); }
+  .board .small { font-size: clamp(.8rem, 2.4vw, 1.15rem); line-height: 1.25; color: var(--ink-soft); text-wrap: balance; }
+  .board .small:empty { display: none; }
+
+  /* odpovědi */
+  .controls { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: stretch; margin-top: auto; }
+  .answers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; min-width: 0; }
+  .ans {
+    appearance: none; border: 0; cursor: pointer; position: relative;
+    min-height: 86px; min-width: 0; border-radius: 18px; padding: 6px 2px;
+    background: var(--mc); color: var(--night);
+    box-shadow: 0 6px 0 var(--md), 0 10px 18px rgba(0, 0, 0, .35);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    touch-action: manipulation; user-select: none; -webkit-user-select: none;
+    transition: transform .06s, box-shadow .06s, filter .2s, background .2s;
+  }
+  .ans .val { font-weight: 800; font-size: clamp(1.7rem, 5.5vw, 2.6rem); line-height: 1; font-variant-numeric: tabular-nums; }
+  .ans kbd {
+    font-family: inherit; font-weight: 800; font-size: .8rem; line-height: 1;
+    padding: 3px 7px 4px; border-radius: 6px; background: rgba(8, 18, 31, .22);
+  }
+  .ans:active, .ans.hit { transform: translateY(5px); box-shadow: 0 1px 0 var(--md), 0 4px 8px rgba(0, 0, 0, .3); }
+  .ans.wrong { background: #4a3442; color: var(--bad); box-shadow: 0 6px 0 #2d1f29; }
+  .ans.wrong .val { text-decoration: line-through; text-decoration-thickness: 4px; }
+  .ans.right { background: var(--good); box-shadow: 0 6px 0 var(--good-deep), 0 0 24px 6px rgba(134, 229, 122, .65); }
+  .answers.waiting .ans { filter: saturate(.55) brightness(.7); }
+  .answers.blocked .ans:not(.right) { filter: grayscale(.85) brightness(.55); }
+  .answers.cpu .ans { cursor: default; }
+  .start {
+    appearance: none; border: 0; cursor: pointer;
+    min-width: 104px; padding: 0 16px;
+    border-radius: 22px;
+    background: var(--gold); color: var(--night);
+    font-weight: 800; font-size: clamp(1.2rem, 4.5vw, 1.6rem);
+    box-shadow: 0 6px 0 var(--gold-deep), 0 12px 20px rgba(0, 0, 0, .35);
+    touch-action: manipulation;
+  }
+  .start:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--gold-deep); }
+  .start:disabled { opacity: .35; cursor: default; transform: none; }
+  .start.wiggle { animation: wiggle .45s; }
+  button:focus-visible, .back:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  .hint { margin: 0; text-align: center; color: var(--ink-soft); font-size: .98rem; line-height: 1.35; text-wrap: balance; }
+  .hint summary { cursor: pointer; font-weight: 800; color: var(--ink); }
+  .hint p { margin: 4px 0 0; }
+  .kbd-only { display: none; }
+  @media (hover: hover) and (pointer: fine) { .kbd-only { display: inline; } }
+
+  @media (max-width: 560px) {
+    .answers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .ans { min-height: 64px; border-radius: 14px; gap: 2px; }
+    .ans kbd { display: none; }
+    .start { min-width: 72px; padding: 0 8px; }
+    .tug { gap: 8px; }
+    .who .name { font-size: 1rem; }
+  }
+
+  /* SVG: příšery a efekty */
+  .svgtxt { font-family: var(--font-display); font-weight: 800; }
+  .mb { fill: var(--b); }
+  .md { fill: var(--d); }
+  .ml { fill: var(--l); }
+  .ol { stroke: var(--d); stroke-width: 4; stroke-linejoin: round; }
+  .limb-o { fill: none; stroke: var(--d); stroke-linecap: round; }
+  .limb { fill: none; stroke: var(--b); stroke-linecap: round; }
+  .horn { fill: var(--bone); stroke: #8a7458; stroke-width: 3; stroke-linejoin: round; }
+  .claw { fill: none; stroke: var(--bone); stroke-width: 4; stroke-linecap: round; }
+  .eye { fill: #fffdf6; stroke: var(--d); stroke-width: 3; }
+  .pupil { fill: #1b1230; }
+  .glint { fill: #ffffff; }
+  .brow { fill: none; stroke: #1b1230; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+  .xeye { fill: none; stroke: #1b1230; stroke-width: 6; stroke-linecap: round; }
+  .mouth { fill: #2a0f24; }
+  .tooth { fill: #fffdf6; }
+  .tongue { fill: #ff6f91; }
+  .crown { fill: var(--gold); stroke: #a8790c; stroke-width: 3; stroke-linejoin: round; }
+  .sweat { fill: #9fe3ff; stroke: #3a8fc0; stroke-width: 2; }
+  .dead-eyes, .dead-mouth, .crown, .sweat { display: none; }
+  .is-dead .dead-eyes, .is-dead .dead-mouth { display: inline; }
+  .is-dead .alive-eyes, .is-dead .alive-mouth, .is-dead .brows { display: none; }
+  .is-winner .crown { display: inline; }
+  .is-worried .sweat { display: inline; }
+  [data-state="idle"] .mon { cursor: pointer; }
+  .star { fill: #f3f7ee; animation: twinkle 3s infinite ease-in-out; }
+
+  @keyframes pop { from { transform: translateX(-50%) scale(.6); } to { transform: translateX(-50%) scale(1); } }
+  @keyframes wiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+  @keyframes twinkle { 0%,100% { opacity: .85; } 50% { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) {
+    .star, .board.pop, .start.wiggle { animation: none; }
+    .knot { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <a class="back" href="index.html">← Všechny hry</a>
+      <h1>Příšerné <span>počty</span></h1>
+      <p class="sub">Kdo dřív spočítá příklad, přitáhne soupeře blíž k bažině.</p>
+    </div>
+    <div class="opts">
+      <div class="seg" role="group" aria-label="Kdo hraje">
+        <button id="mode2" type="button" aria-pressed="true">2 hráči</button>
+        <button id="modeCpu" type="button" aria-pressed="false">Proti počítači</button>
+      </div>
+      <button id="level" type="button" class="chip" hidden>Počítač: střední</button>
+      <button id="math" type="button" class="chip">Příklady: + do 10</button>
+      <button id="sound" type="button" class="chip" aria-pressed="true">Zvuk: zapnutý</button>
+    </div>
+  </header>
+
+  <div class="tug" id="tug">
+    <div class="who left" data-side="L"><span class="name">Huňáč</span><span class="score" id="scoreL">správně 0</span></div>
+    <div class="track" id="track" aria-label="Kdo vede v přetahované"><i class="mid"></i><b class="knot" id="knot"></b></div>
+    <div class="who right" data-side="R"><span class="name">Chrupák</span><span class="score" id="scoreR">správně 0</span></div>
+  </div>
+
+  <div class="stage" id="stage">
+    <svg id="scene" viewBox="0 0 800 460" role="img" aria-label="Dvě příšery přetahují lano nad bažinou">
+      <defs>
+        <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color: var(--sky-top)"/>
+          <stop offset=".6" style="stop-color: var(--sky-mid)"/>
+          <stop offset="1" style="stop-color: var(--sky-low)"/>
+        </linearGradient>
+        <radialGradient id="gMoon">
+          <stop offset="0" stop-color="#f6f0c8" stop-opacity=".45"/>
+          <stop offset="1" stop-color="#f6f0c8" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="gGlow">
+          <stop offset="0" stop-color="#86e57a" stop-opacity=".5"/>
+          <stop offset="1" stop-color="#86e57a" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="gSlime" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color: var(--slime)"/>
+          <stop offset=".35" stop-color="#4fae52"/>
+          <stop offset="1" style="stop-color: var(--slime-deep)"/>
+        </linearGradient>
+        <linearGradient id="gRock" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color: var(--rock)"/>
+          <stop offset="1" style="stop-color: var(--rock-deep)"/>
+        </linearGradient>
+        <clipPath id="pitClip">
+          <rect x="0" y="0" width="800" height="404"/>
+          <rect x="326" y="400" width="148" height="60"/>
+        </clipPath>
+      </defs>
+
+      <g id="bg">
+        <rect width="800" height="460" fill="url(#gSky)"/>
+        <g id="stars"></g>
+        <circle cx="110" cy="78" r="90" fill="url(#gMoon)"/>
+        <circle cx="110" cy="78" r="38" style="fill: var(--moon)"/>
+        <circle cx="98" cy="70" r="7" fill="#000" opacity=".07"/>
+        <circle cx="124" cy="92" r="5" fill="#000" opacity=".07"/>
+        <path fill="#142a40" d="M0,318 C90,268 170,286 250,300 C330,312 380,262 470,270 C560,278 620,250 700,262 C750,270 780,282 800,280 L800,460 L0,460 Z"/>
+        <path fill="none" stroke="#0e2034" stroke-width="6" stroke-linecap="round" d="M150,292 L150,236 M150,262 L128,244 M150,252 L170,232 M170,232 L182,236 M128,244 L120,232"/>
+        <path fill="none" stroke="#0e2034" stroke-width="5" stroke-linecap="round" d="M668,266 L668,220 M668,244 L688,226 M668,236 L652,222 M688,226 L698,230"/>
+        <rect x="320" y="356" width="160" height="104" fill="#0c1820"/>
+        <ellipse cx="400" cy="402" rx="140" ry="46" fill="url(#gGlow)"/>
+        <line x1="400" y1="300" x2="400" y2="398" stroke="#f3f7ee" stroke-opacity=".22" stroke-width="2" stroke-dasharray="6 6"/>
+        <g id="flies"></g>
+      </g>
+
+      <g id="croc" transform="translate(400 440)">
+        <ellipse cx="0" cy="4" rx="36" ry="13" fill="#3f8f45" stroke="#245a2a" stroke-width="3"/>
+        <circle cx="-13" cy="-8" r="10" fill="#3f8f45" stroke="#245a2a" stroke-width="3"/>
+        <circle cx="13" cy="-8" r="10" fill="#3f8f45" stroke="#245a2a" stroke-width="3"/>
+        <circle cx="-13" cy="-9" r="5.5" fill="#f7f3c0"/>
+        <circle cx="13" cy="-9" r="5.5" fill="#f7f3c0"/>
+        <ellipse id="crocPupL" cx="-13" cy="-9" rx="1.6" ry="4.4" fill="#10180f"/>
+        <ellipse id="crocPupR" cx="13" cy="-9" rx="1.6" ry="4.4" fill="#10180f"/>
+        <circle cx="-6" cy="-1" r="1.8" fill="#245a2a"/>
+        <circle cx="6" cy="-1" r="1.8" fill="#245a2a"/>
+      </g>
+
+      <g id="cliffs">
+        <path fill="url(#gRock)" stroke="#1a1728" stroke-width="3" stroke-linejoin="round" d="M0,360 L326,360 L333,378 L327,398 L334,424 L329,460 L0,460 Z"/>
+        <path fill="url(#gRock)" stroke="#1a1728" stroke-width="3" stroke-linejoin="round" d="M800,360 L474,360 L467,378 L473,398 L466,424 L471,460 L800,460 Z"/>
+        <path fill="none" stroke="#1a1728" stroke-width="3" stroke-linecap="round" opacity=".6" d="M60,392 l26,10 l14,-6 M190,410 l20,-8 l18,12 M280,388 l-14,16 M720,394 l-22,10 l-12,-4 M600,414 l-20,-6 l-16,10 M520,388 l12,18"/>
+        <path style="fill: var(--grass)" d="M0,353 Q80,347 160,351 T326,354 L330,363 L0,365 Z"/>
+        <path style="fill: var(--grass)" d="M800,353 Q720,347 640,351 T474,354 L470,363 L800,365 Z"/>
+        <g id="tufts"></g>
+        <ellipse id="shadowL" cx="230" cy="364" rx="62" ry="7" fill="#000" opacity=".25"/>
+        <ellipse id="shadowR" cx="570" cy="364" rx="62" ry="7" fill="#000" opacity=".25"/>
+      </g>
+
+      <g id="mons"></g>
+
+      <g id="rope">
+        <path id="ropeO" fill="none" stroke="#5a3d1e" stroke-width="9" stroke-linecap="round"/>
+        <path id="ropeI" fill="none" stroke="#c9a26b" stroke-width="5" stroke-linecap="round" stroke-dasharray="7 5"/>
+        <g id="bow">
+          <path d="M0,0 L-15,-10 L-15,10 Z M0,0 L15,-10 L15,10 Z" fill="#ff6b7a" stroke="#8f2131" stroke-width="2.5" stroke-linejoin="round"/>
+          <circle r="5.5" fill="#ff6b7a" stroke="#8f2131" stroke-width="2.5"/>
+        </g>
+      </g>
+
+      <path id="slime" fill="url(#gSlime)" stroke="#bdf5a8" stroke-width="2.5" stroke-linejoin="round"/>
+      <g id="bubbles"></g>
+      <g id="fx"></g>
+    </svg>
+    <div class="board" id="board" aria-live="polite">
+      <div class="big" id="boardBig">Připraveni?</div>
+      <div class="small" id="boardSmall">Zmáčkněte START.</div>
+    </div>
+  </div>
+
+  <details class="hint" id="rules"><summary>Jak se hraje</summary><p>Po startu se ukáže příklad a hra ho přečte nahlas. Oba hráči vidí stejné čtyři výsledky.<span class="kbd-only"> Huňáč vybírá klávesami A S D F, Chrupák klávesami H J K L.</span> Na mobilu se ťuká na čísla. Kdo první vybere správný výsledek, přitáhne lano k sobě. Za špatnou odpověď musíš chvilku počkat. Kdo stáhne soupeře do bažiny, vyhrál. Ťuknutím na příšeru změníš její barvu.</p></details>
+
+  <div class="controls">
+    <div class="answers left waiting" id="ansL" data-side="L" role="group" aria-label="Odpovědi Huňáče"></div>
+    <button class="start" id="btnStart" type="button">START</button>
+    <div class="answers right waiting" id="ansR" data-side="R" role="group" aria-label="Odpovědi Chrupáka"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const NS = 'http://www.w3.org/2000/svg';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const GROUND = 360, PIT_C = 400, PIT_L = 330, PIT_R = 470;
+  const BASE = { L: 230, R: 570 };  // kde příšery stojí na začátku
+  const STEP_PX = 26;               // o kolik je lano přitáhne za jeden správný výsledek
+  const WIN = 5;                    // kolik kroků k vítězství
+  const BLOCK_MS = 1500;            // jak dlouho čeká, kdo odpověděl špatně
+  const NAMES = { L: 'Huňáč', R: 'Chrupák' };
+  const KEYS = { L: ['KeyA', 'KeyS', 'KeyD', 'KeyF'], R: ['KeyH', 'KeyJ', 'KeyK', 'KeyL'] };
+  const KEY_LABELS = { L: ['A', 'S', 'D', 'F'], R: ['H', 'J', 'K', 'L'] };
+  const PALETTES = [
+    { b: '#3cc59c', d: '#1c7a62', l: '#c3f5e2' },
+    { b: '#9b5de5', d: '#552a96', l: '#e6d0ff' },
+    { b: '#ff9b2f', d: '#b45a00', l: '#ffe2b3' },
+    { b: '#4aa8e8', d: '#1c5d8f', l: '#d2ecff' },
+    { b: '#ef4f6f', d: '#9a1f3c', l: '#ffd3dd' },
+    { b: '#f3cf35', d: '#a4830b', l: '#fff4c2' },
+  ];
+  const LEVELS = [ // počítač: za jak dlouho odpoví (ms, až po přečtení příkladu) a jak často se splete
+    { name: 'slabý', delay: [3800, 6000], err: 0.25 },
+    { name: 'střední', delay: [2400, 4200], err: 0.12 },
+    { name: 'silný', delay: [1300, 2500], err: 0.04 },
+  ];
+  const MATH = [
+    { name: '+ do 10', ops: ['+'], max: 10 },
+    { name: '+ − do 10', ops: ['+', '−'], max: 10 },
+    { name: '+ − do 20', ops: ['+', '−'], max: 20 },
+  ];
+
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('priserne-pocty:' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('priserne-pocty:' + k, JSON.stringify(v)); } catch (e) {} },
+  };
+  const S = {
+    state: 'idle', lock: false,
+    mode: store.get('mode', '2p') === 'cpu' ? 'cpu' : '2p',
+    level: Math.min(2, Math.max(0, Number(store.get('level', 1)) || 0)),
+    math: Math.min(2, Math.max(0, Number(store.get('math', 0)) || 0)),
+    sound: store.get('sound', true) !== false,
+    k: 0, score: { L: 0, R: 0 },
+    prob: null, right: null, tried: { L: new Set(), R: new Set() }, blocked: { L: 0, R: 0 },
+    cpuAt: 0, askId: 0, ropeOff: false, nextCroc: performance.now() + 6000,
+    timers: [],
+  };
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const randInt = (a, b) => Math.floor(rnd(a, b + 1));
+  const other = (side) => (side === 'L' ? 'R' : 'L');
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function el(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function later(fn, ms) { S.timers.push(setTimeout(fn, ms)); }
+  function rotPt(x, y, deg, cx, cy) {
+    const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+    const dx = x - cx, dy = y - cy;
+    return [cx + dx * c - dy * s, cy + dx * s + dy * c];
+  }
+
+  /* ---------- zvuky ---------- */
+  let ac = null, noiseBuf = null;
+  function audio() {
+    if (!S.sound) return null;
+    if (!ac) {
+      try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+    }
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+  function noise(a) {
+    if (!noiseBuf) {
+      noiseBuf = a.createBuffer(1, Math.floor(a.sampleRate * 0.6), a.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    return noiseBuf;
+  }
+  function tone(freq, dur, type, vol, when, slideTo) {
+    const a = audio(); if (!a) return;
+    const t = a.currentTime + (when || 0);
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.2, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(a.destination);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  const sfx = {
+    beep(hi) { tone(hi ? 880 : 520, hi ? 0.4 : 0.18, 'triangle', 0.22); },
+    right() { tone(660, 0.12, 'triangle', 0.2); tone(990, 0.22, 'triangle', 0.2, 0.1); },
+    buzz() { tone(150, 0.28, 'square', 0.07, 0, 90); },
+    boop() { tone(rnd(420, 640), 0.12, 'triangle', 0.15, 0, 900); },
+    pull() {
+      const a = audio(); if (!a) return;
+      const t = a.currentTime;
+      const s = a.createBufferSource(); s.buffer = noise(a);
+      const f = a.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.2;
+      f.frequency.setValueAtTime(350, t); f.frequency.exponentialRampToValueAtTime(1400, t + 0.25);
+      const g = a.createGain();
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+      s.connect(f).connect(g).connect(a.destination);
+      s.start(t, 0, 0.32);
+    },
+    fall() { tone(900, 0.6, 'sine', 0.12, 0, 180); },
+    splash() {
+      const a = audio(); if (!a) return;
+      const t = a.currentTime;
+      const s = a.createBufferSource(); s.buffer = noise(a);
+      const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(1800, t); f.frequency.exponentialRampToValueAtTime(300, t + 0.5);
+      const g = a.createGain();
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.45, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+      s.connect(f).connect(g).connect(a.destination);
+      s.start(t, 0, 0.58);
+      tone(220, 0.35, 'sine', 0.2, 0, 60);
+    },
+    chomp() { tone(200, 0.08, 'square', 0.1); tone(160, 0.1, 'square', 0.1, 0.14); },
+    fanfare() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i === 3 ? 0.6 : 0.16, 'triangle', 0.18, i * 0.13)); },
+    ghost() {
+      const a = audio(); if (!a) return;
+      const t = a.currentTime;
+      const o = a.createOscillator(), lfo = a.createOscillator(), lg = a.createGain(), g = a.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(480, t);
+      o.frequency.linearRampToValueAtTime(760, t + 0.7);
+      o.frequency.linearRampToValueAtTime(400, t + 1.7);
+      lfo.frequency.value = 6; lg.gain.value = 22;
+      lfo.connect(lg).connect(o.frequency);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.09, t + 0.2);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.8);
+      o.connect(g).connect(a.destination);
+      o.start(t); lfo.start(t); o.stop(t + 1.9); lfo.stop(t + 1.9);
+    },
+  };
+  // Hra říká písmenka nahlas česky (hlasem, který má prohlížeč nebo počítač).
+  const synth = window.speechSynthesis || null;
+  let csVoice = null;
+  function pickVoice() {
+    try { csVoice = synth.getVoices().find((v) => /^cs([-_]|$)/i.test(v.lang)) || null; } catch (e) { csVoice = null; }
+  }
+  if (synth) {
+    pickVoice();
+    try { synth.addEventListener('voiceschanged', pickVoice); } catch (e) { synth.onvoiceschanged = pickVoice; }
+  }
+  function hush() { try { if (synth) synth.cancel(); } catch (e) {} }
+  function speak(text, onEnd) {
+    let done = false;
+    const fin = () => { if (!done) { done = true; if (onEnd) onEnd(); } };
+    if (!synth || !S.sound) { fin(); return; }
+    try {
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'cs-CZ';
+      if (csVoice) u.voice = csVoice;
+      u.rate = 0.9;
+      u.onend = fin; u.onerror = fin;
+      synth.speak(u);
+      setTimeout(fin, 4500); // pojistka, kdyby prohlížeč konec řeči neohlásil
+    } catch (e) { fin(); }
+  }
+
+
+  /* ---------- scéna ---------- */
+  const starsG = $('stars');
+  for (let i = 0; i < 34; i++) {
+    const c = el('circle', { class: 'star', cx: rnd(10, 790).toFixed(0), cy: rnd(8, 230).toFixed(0), r: rnd(0.8, 2.1).toFixed(1) }, starsG);
+    c.style.animationDelay = (-rnd(0, 3)).toFixed(2) + 's';
+  }
+  const tuftsG = $('tufts');
+  for (let i = 0; i < 30; i++) {
+    const left = i % 2 === 0;
+    const x = left ? rnd(8, 310) : rnd(490, 792), y = rnd(354, 358), h = rnd(5, 10);
+    el('path', { d: `M${x - 4},${y} l2,-${h} M${x},${y} l0,-${h + 3} M${x + 4},${y} l-2,-${h}`, stroke: '#2c5a35', 'stroke-width': 2.2, 'stroke-linecap': 'round', fill: 'none' }, tuftsG);
+  }
+  const fliesG = $('flies');
+  const flies = Array.from({ length: 10 }, () => ({
+    e: el('circle', { r: rnd(1.6, 2.8).toFixed(1), fill: '#f2ff9e' }, fliesG),
+    x: rnd(40, 760), y: rnd(250, 345), ph: rnd(0, 6), sp: rnd(0.4, 0.9),
+  }));
+
+  function fur(cx, cy, rx, ry, n, depth) {
+    let d = '';
+    const N = n * 2;
+    for (let i = 0; i < N; i++) {
+      const t = i / N * Math.PI * 2 - Math.PI / 2;
+      const k = i % 2 ? 1 - depth : 1;
+      d += (i ? 'L' : 'M') + (cx + Math.cos(t) * rx * k).toFixed(1) + ',' + (cy + Math.sin(t) * ry * k).toFixed(1);
+    }
+    return d + 'Z';
+  }
+  function spikesB() {
+    let d = '';
+    const cx = 0, cy = -94, rx = 62, ry = 78, w = 7 * Math.PI / 180;
+    for (let deg = 188; deg <= 262; deg += 14) {
+      const a = deg * Math.PI / 180;
+      const p = (ang, k) => (cx + Math.cos(ang) * rx * k).toFixed(1) + ',' + (cy + Math.sin(ang) * ry * k).toFixed(1);
+      d += `M${p(a - w, 0.95)}L${p(a, 1.32)}L${p(a + w, 0.95)}Z`;
+    }
+    return d;
+  }
+  function limb(d, w) {
+    return `<path class="limb-o" d="${d}" stroke-width="${w + 7}"/><path class="limb" d="${d}" stroke-width="${w}"/>`;
+  }
+  const HAND_CLAWS_B = '<path class="claw" d="M116,-138 l7,-5 M121,-127 l8,0 M117,-116 l7,4"/>';
+  const HAND_CLAWS_F = '<path class="claw" d="M113,-102 l7,-5 M119,-91 l8,0 M114,-79 l7,4"/>';
+  const FEET_CLAWS = '<path class="claw" d="M51,-8 l8,2 M53,-16 l8,-1 M-8,-8 l8,2 M-6,-16 l8,-1"/>';
+
+  function monsterA() { // Huňáč: chlupatý, s rohy a spodními tesáky
+    return `
+      <g class="arm armB">${limb('M14,-124 Q60,-142 106,-126', 20)}<circle class="md ol" cx="108" cy="-126" r="14"/>${HAND_CLAWS_B}</g>
+      <path class="horn" d="M-26,-150 C-40,-176 -58,-192 -74,-206 C-54,-204 -32,-188 -12,-162 Z"/>
+      <path class="horn" d="M20,-156 C28,-182 42,-198 58,-212 C56,-192 48,-176 38,-152 Z"/>
+      <ellipse class="md ol" cx="-30" cy="-10" rx="26" ry="15"/>
+      <ellipse class="md ol" cx="32" cy="-10" rx="26" ry="15"/>
+      ${FEET_CLAWS}
+      <path class="mb ol" d="${fur(0, -92, 68, 82, 28, 0.085)}"/>
+      <ellipse class="ml" cx="10" cy="-60" rx="40" ry="44"/>
+      <path class="md" opacity=".35" d="M-40,-60 l6,-8 l6,8 M-46,-100 l6,-8 l6,8 M-30,-128 l6,-8 l6,8"/>
+      <g class="brows"><path class="brow" d="M-6,-152 L24,-143"/><path class="brow" d="M36,-142 L62,-151"/></g>
+      <g class="alive-eyes">
+        <circle class="eye" cx="12" cy="-124" r="18"/><circle class="eye" cx="46" cy="-121" r="14"/>
+        <circle class="pupil" cx="18" cy="-123" r="8"/><circle class="pupil" cx="51" cy="-120" r="6.5"/>
+        <circle class="glint" cx="21" cy="-127" r="3"/><circle class="glint" cx="53" cy="-124" r="2.4"/>
+      </g>
+      <g class="dead-eyes"><path class="xeye" d="M3,-133 l18,18 M21,-133 l-18,18 M39,-128 l14,14 M53,-128 l-14,14"/></g>
+      <g class="alive-mouth">
+        <path class="mouth" d="M2,-98 Q30,-104 58,-100 Q52,-70 28,-70 Q6,-72 2,-98 Z"/>
+        <ellipse class="tongue" cx="30" cy="-77" rx="13" ry="6"/>
+        <path class="tooth" d="M10,-74 l5,-16 l5,16 Z M38,-73 l5,-16 l5,16 Z"/>
+      </g>
+      <g class="dead-mouth"><path class="brow" d="M4,-90 q7,-7 14,0 t14,0 t14,0 t14,0"/><path class="tongue" d="M30,-88 q-2,22 9,22 q11,0 9,-21 Z"/></g>
+      <path class="sweat" d="M-36,-150 q-9,13 0,17 q9,-4 0,-17 Z"/>
+      <path class="crown" d="M-20,-168 L-24,-196 L-10,-184 L2,-206 L14,-184 L28,-196 L24,-168 Z"/>
+      <g class="arm armF">${limb('M20,-84 Q64,-72 102,-90', 22)}<circle class="mb ol" cx="104" cy="-90" r="16"/>${HAND_CLAWS_F}</g>`;
+  }
+  function monsterB() { // Chrupák: tříoký, s ostny na zádech a tlamou plnou zubů
+    return `
+      ${limb('M-54,-36 C-88,-36 -108,-60 -100,-92', 15)}
+      <path class="md ol" d="M-100,-92 L-116,-100 L-96,-112 Z"/>
+      <g class="arm armB">${limb('M10,-128 Q58,-148 106,-126', 20)}<circle class="md ol" cx="108" cy="-126" r="14"/>${HAND_CLAWS_B}</g>
+      <path class="md ol" d="${spikesB()}"/>
+      ${limb('M8,-168 Q12,-190 18,-206', 6)}<circle class="ml ol" cx="18" cy="-210" r="8"/>
+      ${limb('M30,-162 Q42,-182 52,-196', 6)}<circle class="ml ol" cx="54" cy="-199" r="8"/>
+      <ellipse class="md ol" cx="-28" cy="-10" rx="25" ry="15"/>
+      <ellipse class="md ol" cx="30" cy="-10" rx="25" ry="15"/>
+      ${FEET_CLAWS}
+      <path class="mb ol" d="M-62,-16 C-80,-92 -56,-172 0,-174 C56,-172 78,-96 64,-16 C58,4 -56,4 -62,-16 Z"/>
+      <ellipse class="ml" cx="12" cy="-50" rx="40" ry="38"/>
+      <circle class="md" opacity=".45" cx="-36" cy="-112" r="8"/><circle class="md" opacity=".45" cx="-22" cy="-140" r="5"/><circle class="md" opacity=".45" cx="-44" cy="-78" r="6"/>
+      <g class="brows"><path class="brow" d="M-8,-156 L16,-150"/><path class="brow" d="M26,-154 L52,-163"/></g>
+      <g class="alive-eyes">
+        <circle class="eye" cx="4" cy="-136" r="13"/><circle class="eye" cx="38" cy="-139" r="15"/><circle class="eye" cx="22" cy="-111" r="9"/>
+        <circle class="pupil" cx="8" cy="-135" r="6"/><circle class="pupil" cx="43" cy="-138" r="7"/><circle class="pupil" cx="25" cy="-110" r="4.5"/>
+        <circle class="glint" cx="10" cy="-138" r="2.2"/><circle class="glint" cx="45" cy="-141" r="2.6"/>
+      </g>
+      <g class="dead-eyes"><path class="xeye" d="M-5,-145 l18,18 M13,-145 l-18,18 M29,-148 l18,18 M47,-148 l-18,18 M16,-117 l12,12 M28,-117 l-12,12"/></g>
+      <g class="alive-mouth">
+        <path class="mouth" d="M-6,-94 Q30,-100 64,-96 Q58,-58 28,-56 Q0,-58 -6,-94 Z"/>
+        <path class="tooth" d="M-2,-94 L4,-84 L10,-95 L16,-84 L22,-96 L28,-84 L34,-96 L40,-84 L46,-96 L52,-84 L60,-95 Z"/>
+        <path class="tooth" d="M8,-58 L13,-68 L19,-57 L25,-69 L31,-56 L37,-69 L43,-57 L49,-67 L54,-61 Z"/>
+      </g>
+      <g class="dead-mouth"><path class="brow" d="M0,-84 l10,-6 l10,6 l10,-6 l10,6 l10,-6 l10,6"/><path class="tongue" d="M34,-82 q-2,22 9,22 q11,0 9,-21 Z"/></g>
+      <path class="sweat" d="M-34,-150 q-9,13 0,17 q9,-4 0,-17 Z"/>
+      <path class="crown" transform="rotate(-14 -16 -170)" d="M-38,-166 L-42,-194 L-28,-182 L-16,-204 L-4,-182 L10,-194 L6,-166 Z"/>
+      <g class="arm armF">${limb('M16,-84 Q62,-70 102,-90', 22)}<circle class="mb ol" cx="104" cy="-90" r="16"/>${HAND_CLAWS_F}</g>`;
+  }
+
+  const monsG = $('mons');
+  function makeMonster(side) {
+    const dir = side === 'L' ? 1 : -1;
+    const wrap = el('g', {}, monsG); // bez transformace, aby ořez bažinou seděl na scénu
+    const root = el('g', { class: 'mon', id: 'mon' + side }, wrap);
+    const flip = el('g', { transform: `scale(${dir} 1)` }, root);
+    const pose = el('g', {}, flip);
+    pose.innerHTML = side === 'L' ? monsterA() : monsterB();
+    const pal = Number(store.get('pal' + side, side === 'L' ? 0 : 1));
+    return {
+      side, dir, wrap, root, pose,
+      armF: pose.querySelector('.armF'),
+      armB: pose.querySelector('.armB'),
+      shadow: $('shadow' + side),
+      pal: pal >= 0 && pal < PALETTES.length ? pal : (side === 'L' ? 0 : 1),
+      cx: BASE[side], cy: GROUND, rot: 0, pivX: 0, pivY: 0,
+      jerk: 0, lean: 0, phase: rnd(0, 6),
+      fallAt: 0, winAt: 0,
+    };
+  }
+  const M = { L: makeMonster('L'), R: makeMonster('R') };
+  if (M.L.pal === M.R.pal) M.R.pal = (M.L.pal + 1) % PALETTES.length;
+
+  function applyPalette(m) {
+    const p = PALETTES[m.pal];
+    m.root.style.setProperty('--b', p.b);
+    m.root.style.setProperty('--d', p.d);
+    m.root.style.setProperty('--l', p.l);
+    document.querySelectorAll(`[data-side="${m.side}"]`).forEach((n) => {
+      n.style.setProperty('--mc', p.b);
+      n.style.setProperty('--md', p.d);
+    });
+    $('track').style.setProperty('--mc' + m.side, p.b);
+  }
+
+  /* ---------- odpovědi ---------- */
+  const btns = { L: [], R: [] };
+  for (const side of ['L', 'R']) {
+    const panel = $('ans' + side);
+    for (let i = 0; i < 4; i++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ans';
+      b.innerHTML = `<span class="val">?</span><kbd>${KEY_LABELS[side][i]}</kbd>`;
+      b.setAttribute('aria-label', `odpověď ${i + 1}, klávesa ${KEY_LABELS[side][i]}`);
+      b.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (side === 'R' && S.mode === 'cpu') return;
+        audio();
+        hitBtn(side, i);
+        answer(side, i);
+      });
+      b.addEventListener('click', (e) => { if (e.detail === 0 && !(side === 'R' && S.mode === 'cpu')) answer(side, i); });
+      b.addEventListener('contextmenu', (e) => e.preventDefault());
+      panel.appendChild(b);
+      btns[side].push(b);
+    }
+  }
+  applyPalette(M.L); applyPalette(M.R);
+
+  function hitBtn(side, i) {
+    const b = btns[side][i];
+    b.classList.add('hit');
+    setTimeout(() => b.classList.remove('hit'), 90);
+  }
+  function renderAnswers() {
+    const now = performance.now();
+    for (const side of ['L', 'R']) {
+      const panel = $('ans' + side);
+      panel.classList.toggle('waiting', !S.prob);
+      panel.classList.toggle('blocked', S.state === 'ask' && now < S.blocked[side]);
+      btns[side].forEach((b, i) => {
+        b.querySelector('.val').textContent = S.prob ? S.prob.options[i] : '?';
+        b.classList.toggle('wrong', !!S.prob && S.tried[side].has(i));
+        b.classList.toggle('right', !!S.right && S.right.side === side && S.right.i === i);
+      });
+    }
+  }
+  function updateTug() {
+    $('knot').style.left = (50 + S.k * (44 / WIN)) + '%';
+    $('scoreL').textContent = 'správně ' + S.score.L;
+    $('scoreR').textContent = 'správně ' + S.score.R;
+  }
+  const track = $('track');
+  for (let k = -WIN; k <= WIN; k++) {
+    if (k === 0) continue;
+    const t = document.createElement('i');
+    t.className = 'tick';
+    t.style.left = (50 + k * (44 / WIN)) + '%';
+    track.insertBefore(t, $('knot'));
+  }
+
+  /* ---------- efekty ---------- */
+  const fx = $('fx'), bubblesG = $('bubbles');
+  let pops = [], ghosts = [], drops = [], bubbles = [], nextBubble = 0;
+  function pop(text, x, y, fill, dur) {
+    const e = el('text', { class: 'svgtxt', x, y, 'text-anchor': 'middle', 'font-size': 30, fill: fill || '#f3f7ee', stroke: '#08121f', 'stroke-width': 5, 'paint-order': 'stroke' }, fx);
+    e.textContent = text;
+    pops.push({ e, x, y, t0: performance.now(), dur: dur || 900 });
+  }
+  function headX(side) { return clamp(M[side].cx + 20 * M[side].dir, 90, 710); }
+  function splash() {
+    sfx.splash();
+    for (let i = 0; i < 16; i++) {
+      const e = el('circle', { r: rnd(3, 6.5).toFixed(1), fill: i % 3 ? '#86e57a' : '#bdf5a8' }, fx);
+      drops.push({ e, x: PIT_C + rnd(-30, 30), y: 400, vx: rnd(-150, 150), vy: rnd(-340, -170) });
+    }
+  }
+  function spawnGhost(m) {
+    const g = el('g', {}, fx);
+    const pal = PALETTES[m.pal];
+    el('path', { d: 'M-34,0 C-34,-44 -22,-64 0,-64 C22,-64 34,-44 34,0 L25,-9 L16,0 L7,-9 L-2,0 L-11,-9 L-20,0 L-28,-9 Z', fill: pal.l, stroke: '#ffffff', 'stroke-width': 3 }, g);
+    el('ellipse', { cx: -10, cy: -38, rx: 6, ry: 8, fill: '#1b1230' }, g);
+    el('ellipse', { cx: 12, cy: -38, rx: 6, ry: 8, fill: '#1b1230' }, g);
+    el('ellipse', { cx: 1, cy: -20, rx: 6, ry: 8, fill: '#1b1230' }, g);
+    const t = el('text', { class: 'svgtxt', x: 52, y: -62, 'text-anchor': 'middle', 'font-size': 26, fill: '#ffffff' }, g);
+    t.textContent = 'Buuu!';
+    ghosts.push({ g, x0: PIT_C, y0: 400, t0: performance.now() });
+  }
+  let croc = null; // { t0, dur, final }
+  function crocUp(final) {
+    croc = { t0: performance.now(), dur: final ? 2600 : 1700, final, said: false };
+  }
+  function clearFx() {
+    [...pops, ...drops].forEach((o) => o.e.remove());
+    ghosts.forEach((o) => o.g.remove());
+    pops = []; drops = []; ghosts = [];
+  }
+
+  /* ---------- UI ---------- */
+  const board = $('board'), boardBig = $('boardBig'), boardSmall = $('boardSmall');
+  const btnStart = $('btnStart'), mode2 = $('mode2'), modeCpu = $('modeCpu');
+  const levelBtn = $('level'), mathBtn = $('math'), soundBtn = $('sound');
+  const busy = () => ['countdown', 'ask', 'point'].includes(S.state);
+
+  function say(big, small, side) {
+    boardBig.textContent = big || '';
+    boardSmall.textContent = small || '';
+    board.hidden = !big && !small;
+    const c = side ? PALETTES[M[side].pal].b : '';
+    board.style.setProperty('--bc', c || 'transparent');
+    board.style.setProperty('--bigc', c || 'var(--ink)');
+    if (!board.hidden && !reduce) { board.classList.remove('pop'); void board.offsetWidth; board.classList.add('pop'); }
+  }
+  function idleText() { say('Připraveni?', S.mode === 'cpu' ? 'Zmáčkni START.' : 'Zmáčkněte START.'); }
+  function setUI() {
+    const isBusy = busy();
+    document.body.dataset.state = S.state;
+    btnStart.textContent = S.state === 'over' ? 'ZNOVU' : 'START';
+    btnStart.disabled = isBusy || S.lock;
+    mode2.setAttribute('aria-pressed', String(S.mode === '2p'));
+    modeCpu.setAttribute('aria-pressed', String(S.mode === 'cpu'));
+    mode2.disabled = modeCpu.disabled = isBusy;
+    levelBtn.hidden = S.mode !== 'cpu';
+    levelBtn.disabled = isBusy;
+    levelBtn.textContent = 'Počítač: ' + LEVELS[S.level].name;
+    mathBtn.disabled = isBusy;
+    mathBtn.textContent = 'Příklady: ' + MATH[S.math].name;
+    soundBtn.textContent = S.sound ? 'Zvuk: zapnutý' : 'Zvuk: vypnutý';
+    soundBtn.setAttribute('aria-pressed', String(S.sound));
+    $('ansR').classList.toggle('cpu', S.mode === 'cpu');
+  }
+
+  /* ---------- příklady ---------- */
+  let lastProb = '';
+  function makeProblem() {
+    const cfg = MATH[S.math];
+    let a, b, op, c, key, guard = 0;
+    do {
+      op = cfg.ops[Math.floor(Math.random() * cfg.ops.length)];
+      if (op === '+') { a = randInt(1, cfg.max - 1); b = randInt(1, cfg.max - a); c = a + b; }
+      else { a = randInt(2, cfg.max); b = randInt(1, a); c = a - b; }
+      key = a + op + b;
+    } while (key === lastProb && guard++ < 20);
+    lastProb = key;
+    // tři špatné odpovědi blízko té správné, ať se nedá hádat; seřazené od nejmenší
+    const opts = new Set([c]);
+    for (const v of [...shuffle([c - 1, c + 1, c - 2, c + 2]), ...shuffle([c - 3, c + 3, c + 4])]) {
+      if (opts.size >= 4) break;
+      if (v >= 0) opts.add(v);
+    }
+    return { a, b, op, c, options: [...opts].sort((x, y) => x - y) };
+  }
+  const opWord = (op) => (op === '+' ? 'plus' : 'mínus');
+
+  /* ---------- průběh hry ---------- */
+  function resetRound() {
+    S.timers.forEach(clearTimeout); S.timers = [];
+    hush();
+    S.k = 0; S.score = { L: 0, R: 0 }; S.lock = false;
+    S.prob = null; S.right = null; S.tried = { L: new Set(), R: new Set() }; S.blocked = { L: 0, R: 0 };
+    S.cpuAt = 0; S.ropeOff = false;
+    for (const m of [M.L, M.R]) {
+      m.fallAt = m.winAt = 0; m.jerk = m.lean = 0;
+      m.cx = BASE[m.side]; m.cy = GROUND;
+      m.root.classList.remove('is-dead', 'is-winner', 'is-worried');
+      m.root.removeAttribute('visibility');
+      m.wrap.removeAttribute('clip-path');
+    }
+    croc = null;
+    clearFx();
+    renderAnswers();
+    updateTug();
+  }
+  function startGame() {
+    if (busy() || S.lock) return;
+    if (S.state === 'over') resetRound();
+    audio();
+    S.state = 'countdown';
+    setUI();
+    ['3', '2', '1'].forEach((n, i) => later(() => { say(n, ''); sfx.beep(false); }, i * 700));
+    later(() => { say('POČÍTEJ!', ''); sfx.beep(true); }, 2100);
+    later(ask, 2700);
+  }
+  function nudgeStart() {
+    btnStart.classList.remove('wiggle'); void btnStart.offsetWidth; btnStart.classList.add('wiggle');
+    if (S.state === 'idle') say('Ještě ne!', S.mode === 'cpu' ? 'Nejdřív zmáčkni START.' : 'Nejdřív zmáčkněte START.');
+  }
+  function armCpu(extra) {
+    const d = LEVELS[S.level].delay;
+    S.cpuAt = performance.now() + (extra || 0) + rnd(d[0], d[1]);
+  }
+  function ask() {
+    S.state = 'ask';
+    S.prob = makeProblem();
+    S.right = null;
+    S.tried = { L: new Set(), R: new Set() };
+    S.blocked = { L: 0, R: 0 };
+    S.cpuAt = 0;
+    const id = ++S.askId, p = S.prob;
+    renderAnswers();
+    say(`${p.a} ${p.op} ${p.b} = ?`, '');
+    // příklad přečte nahlas; počítač začne počítat až potom
+    speak(`Kolik je ${p.a} ${opWord(p.op)} ${p.b}?`, () => {
+      if (S.state === 'ask' && S.askId === id && S.mode === 'cpu' && !S.cpuAt) armCpu();
+    });
+    setUI();
+  }
+  function answer(side, i) {
+    if (S.state !== 'ask') { if (S.state === 'idle' || (S.state === 'over' && !S.lock)) nudgeStart(); return; }
+    const now = performance.now();
+    if (now < S.blocked[side] || S.tried[side].has(i)) return;
+    if (S.prob.options[i] === S.prob.c) { point(side, i); return; }
+    // špatně: tahle odpověď je přeškrtnutá a hráč chvilku čeká
+    S.tried[side].add(i);
+    S.blocked[side] = now + BLOCK_MS;
+    renderAnswers();
+    later(renderAnswers, BLOCK_MS + 30);
+    M[side].jerk = 1;
+    pop('Vedle!', headX(side), 140, '#ffb3bc', 1000);
+    sfx.buzz();
+    if (side === 'R' && S.mode === 'cpu') armCpu(BLOCK_MS);
+  }
+  function point(side, i) {
+    S.state = 'point';
+    S.cpuAt = 0;
+    S.right = { side, i };
+    S.score[side]++;
+    S.k += side === 'L' ? -1 : 1;
+    const w = M[side], l = M[other(side)], p = S.prob;
+    w.lean = 1; l.jerk = 1;
+    renderAnswers();
+    updateTug();
+    sfx.right(); sfx.pull();
+    say(`${p.a} ${p.op} ${p.b} = ${p.c}`, NAMES[side] + ' to spočítal!', side);
+    speak(`${p.a} ${opWord(p.op)} ${p.b} je ${p.c}.`);
+    pop('Správně!', headX(side), 140, '#c8ffb0', 1000);
+    if (Math.abs(S.k) >= WIN) later(() => finish(side), 900);
+    else later(ask, 1900);
+    setUI();
+  }
+  function finish(side) {
+    S.state = 'over';
+    S.lock = true;
+    const w = M[side], l = M[other(side)];
+    w.root.classList.remove('is-worried'); l.root.classList.remove('is-worried');
+    l.fallAt = performance.now();
+    l.wrap.setAttribute('clip-path', 'url(#pitClip)');
+    l.root.classList.add('is-dead');
+    sfx.fall();
+    say(NAMES[side] + ' vyhrál!', NAMES[l.side] + ' spadl do bažiny.', side);
+    later(splash, 430);
+    later(() => { S.ropeOff = true; w.winAt = performance.now(); w.root.classList.add('is-winner'); }, 900);
+    later(() => sfx.fanfare(), 1100);
+    later(() => speak(NAMES[side] + ' vyhrál!'), 1200);
+    later(() => { spawnGhost(l); sfx.ghost(); }, 1500);
+    later(() => { S.lock = false; setUI(); }, 1600);
+    later(() => crocUp(true), 2700);
+    setUI();
+  }
+
+  /* ---------- hlavní smyčka ---------- */
+  function handWorld(m) { // přední ruka drží lano
+    const [hx, hy] = rotPt(104, -90, m.rot, m.pivX, m.pivY);
+    return [m.cx + m.dir * hx, m.cy + hy];
+  }
+  function updateMonster(m, now, dt, t) {
+    m.jerk *= Math.exp(-dt * 6);
+    m.lean *= Math.exp(-dt * 3);
+    let y = GROUND, rot = 0, pivX = 0, pivY = 0, op = 1;
+    let armF = '', armB = 'rotate(18 14 -124)'; // obě ruce na laně
+    if (!m.fallAt) m.cx += (BASE[m.side] + S.k * STEP_PX - m.cx) * (1 - Math.exp(-dt * 6));
+    if (!m.fallAt && !m.winAt) {
+      y += reduce ? 0 : Math.sin(t * 3 + m.phase) * 1.4;
+      // vítěz kola se zaklání, soupeř klopýtne k bažině
+      rot = -m.lean * 12 + m.jerk * 9;
+      pivX = m.lean > m.jerk ? -40 : 30;
+      const edge = (m.side === 'L' && S.k >= WIN - 1) || (m.side === 'R' && S.k <= -(WIN - 1));
+      m.root.classList.toggle('is-worried', edge && S.state !== 'over');
+      if (edge && !reduce) rot += 4 + Math.sin(t * 11) * 6; // balancuje na okraji
+    }
+    if (m.winAt) {
+      const k = (now - m.winAt) / 1000;
+      y -= Math.abs(Math.sin(k * 6.5)) * (reduce ? 10 : 34);
+      const wave = Math.sin(k * 13) * 10;
+      armF = `translate(52 0) rotate(${(-80 + wave).toFixed(1)} 18 -84)`;
+      armB = `translate(52 0) rotate(${(-88 + wave).toFixed(1)} 12 -126)`;
+    }
+    if (m.fallAt) {
+      const p = clamp((now - m.fallAt) / 1000, 0, 1);
+      m.cx += (PIT_C - m.cx) * (1 - Math.exp(-dt * 4));
+      y = GROUND + 260 * p * p;
+      rot = 40 * p; pivY = -90;
+      if (p >= 1) m.root.setAttribute('visibility', 'hidden');
+    }
+    m.rot = rot; m.pivX = pivX; m.pivY = pivY; m.cy = y;
+    m.root.setAttribute('transform', `translate(${m.cx.toFixed(1)} ${y.toFixed(1)})`);
+    m.pose.setAttribute('transform', `rotate(${rot.toFixed(2)} ${pivX} ${pivY})`);
+    m.armF.setAttribute('transform', armF);
+    m.armB.setAttribute('transform', armB);
+    m.shadow.setAttribute('cx', m.cx.toFixed(1));
+    m.shadow.setAttribute('opacity', m.fallAt || Math.abs(m.cx - PIT_C) < 72 ? 0 : 0.25);
+    void op;
+  }
+
+  const ropeG = $('rope'), ropeO = $('ropeO'), ropeI = $('ropeI'), bow = $('bow'), slime = $('slime');
+  const crocG = $('croc'), crocPupL = $('crocPupL'), crocPupR = $('crocPupR');
+  const surf = (x, t) => 402 + Math.sin(x * 0.08 + t * 2.2) * 2.4 + Math.sin(x * 0.031 - t * 1.3) * 1.8;
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.034, Math.max(0, (now - last) / 1000));
+    last = now;
+    const t = reduce ? 0 : now / 1000;
+
+    if (S.state === 'ask' && S.mode === 'cpu' && S.cpuAt && now >= S.cpuAt) {
+      S.cpuAt = 0;
+      const p = S.prob;
+      const free = [0, 1, 2, 3].filter((i) => !S.tried.R.has(i));
+      const wrongs = free.filter((i) => p.options[i] !== p.c);
+      const i = wrongs.length && Math.random() < LEVELS[S.level].err
+        ? wrongs[Math.floor(Math.random() * wrongs.length)]
+        : p.options.indexOf(p.c);
+      hitBtn('R', i);
+      answer('R', i);
+    }
+
+    updateMonster(M.L, now, dt, t);
+    updateMonster(M.R, now, dt, t);
+
+    // lano mezi předníma rukama
+    if (S.ropeOff) ropeG.setAttribute('visibility', 'hidden');
+    else {
+      ropeG.removeAttribute('visibility');
+      const [x1, y1] = handWorld(M.L), [x2, y2] = handWorld(M.R);
+      const tension = Math.max(M.L.lean, M.R.lean);
+      const sag = 14 * (1 - 0.75 * tension) + Math.sin(t * 2.5) * 1.5;
+      const cx = (x1 + x2) / 2, cy = Math.max(y1, y2) + sag * 2;
+      const d = `M${x1.toFixed(1)},${y1.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`;
+      ropeO.setAttribute('d', d); ropeI.setAttribute('d', d);
+      bow.setAttribute('transform', `translate(${(0.25 * x1 + 0.5 * cx + 0.25 * x2).toFixed(1)} ${(0.25 * y1 + 0.5 * cy + 0.25 * y2).toFixed(1)})`);
+    }
+
+    // sliz se vlní, bublá a občas vykoukne krokodýl
+    let d = `M${PIT_L - 5},${surf(PIT_L - 5, t).toFixed(1)}`;
+    for (let x = PIT_L + 2; x <= PIT_R + 5; x += 7) d += `L${x},${surf(x, t).toFixed(1)}`;
+    slime.setAttribute('d', d + `L${PIT_R + 5},462 L${PIT_L - 5},462 Z`);
+    if (!reduce && now >= nextBubble) {
+      nextBubble = now + rnd(250, 700);
+      const x = rnd(PIT_L + 10, PIT_R - 10);
+      bubbles.push({ e: el('circle', { cx: x, cy: 452, r: rnd(2.5, 5.5).toFixed(1), fill: 'rgba(214,255,200,.45)', stroke: '#d6ffc8', 'stroke-width': 1.2 }, bubblesG), x, y: 452, vy: rnd(14, 30) });
+    }
+    for (let i = bubbles.length - 1; i >= 0; i--) {
+      const b = bubbles[i];
+      b.y -= b.vy * dt;
+      if (b.y <= surf(b.x, t) + 2) { b.e.remove(); bubbles.splice(i, 1); continue; }
+      b.e.setAttribute('cy', b.y.toFixed(1));
+    }
+    if (!croc && !reduce && S.state !== 'over' && now >= S.nextCroc) { crocUp(false); S.nextCroc = now + rnd(9000, 15000); }
+    let cy = 440;
+    if (croc) {
+      const k = (now - croc.t0) / croc.dur;
+      if (k >= 1) croc = null;
+      else {
+        const up = Math.min(1, k * 6, (1 - k) * 6);
+        cy = 440 - 34 * up;
+        const look = Math.sin(k * Math.PI * 4) * 3;
+        crocPupL.setAttribute('cx', (-13 + look).toFixed(1)); crocPupR.setAttribute('cx', (13 + look).toFixed(1));
+        if (croc.final && !croc.said && k > 0.25) { croc.said = true; pop('Mňam!', PIT_C, 360, '#bdf5a8', 1400); sfx.chomp(); }
+      }
+    }
+    crocG.setAttribute('transform', `translate(400 ${cy.toFixed(1)})`);
+
+    for (const f of flies) {
+      f.e.setAttribute('cx', (f.x + Math.sin(t * f.sp + f.ph) * 30).toFixed(1));
+      f.e.setAttribute('cy', (f.y + Math.cos(t * f.sp * 1.3 + f.ph) * 14).toFixed(1));
+      f.e.setAttribute('opacity', (0.45 + 0.55 * Math.abs(Math.sin(t * 2 + f.ph))).toFixed(2));
+    }
+
+    for (let i = drops.length - 1; i >= 0; i--) {
+      const o = drops[i];
+      o.vy += 900 * dt; o.x += o.vx * dt; o.y += o.vy * dt;
+      if (o.vy > 0 && o.y > 404) { o.e.remove(); drops.splice(i, 1); continue; }
+      o.e.setAttribute('cx', o.x.toFixed(1)); o.e.setAttribute('cy', o.y.toFixed(1));
+    }
+    for (let i = pops.length - 1; i >= 0; i--) {
+      const p = pops[i], k = (now - p.t0) / p.dur;
+      if (k >= 1) { p.e.remove(); pops.splice(i, 1); continue; }
+      p.e.setAttribute('y', (p.y - k * 30).toFixed(1));
+      p.e.setAttribute('opacity', (1 - k * k).toFixed(2));
+    }
+    for (let i = ghosts.length - 1; i >= 0; i--) {
+      const g = ghosts[i], p = (now - g.t0) / 2800;
+      if (p >= 1) { g.g.remove(); ghosts.splice(i, 1); continue; }
+      const op = p < 0.15 ? p / 0.15 * 0.92 : 0.92 * (1 - (p - 0.15) / 0.85);
+      const sc = 0.6 + 0.45 * Math.min(1, p * 3);
+      g.g.setAttribute('transform', `translate(${(g.x0 + (reduce ? 0 : Math.sin(p * 9) * 16)).toFixed(1)} ${(g.y0 - 280 * p).toFixed(1)}) scale(${sc.toFixed(2)})`);
+      g.g.setAttribute('opacity', op.toFixed(2));
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- ovládání ---------- */
+  btnStart.addEventListener('click', startGame);
+  for (const side of ['L', 'R']) {
+    const m = M[side], o = M[other(side)];
+    m.root.addEventListener('pointerdown', () => {
+      if (S.state !== 'idle') return;
+      let p = m.pal;
+      do { p = (p + 1) % PALETTES.length; } while (p === o.pal);
+      m.pal = p;
+      store.set('pal' + side, p);
+      applyPalette(m);
+      m.jerk = 1;
+      sfx.boop();
+    });
+  }
+  function setMode(mode) {
+    if (busy() || S.mode === mode) return;
+    S.mode = mode; store.set('mode', mode);
+    if (S.state === 'over') { resetRound(); S.state = 'idle'; }
+    setUI(); idleText();
+  }
+  mode2.addEventListener('click', () => setMode('2p'));
+  modeCpu.addEventListener('click', () => setMode('cpu'));
+  levelBtn.addEventListener('click', () => { S.level = (S.level + 1) % LEVELS.length; store.set('level', S.level); setUI(); });
+  mathBtn.addEventListener('click', () => { S.math = (S.math + 1) % MATH.length; store.set('math', S.math); setUI(); });
+  soundBtn.addEventListener('click', () => {
+    S.sound = !S.sound; store.set('sound', S.sound);
+    if (!S.sound) { hush(); if (ac) ac.suspend(); }
+    setUI();
+  });
+  addEventListener('keydown', (e) => {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    for (const side of ['L', 'R']) {
+      const i = KEYS[side].indexOf(e.code);
+      if (i < 0) continue;
+      if (side === 'R' && S.mode === 'cpu') return;
+      audio();
+      hitBtn(side, i);
+      answer(side, i);
+      return;
+    }
+    if (e.code === 'Space' && !(document.activeElement && document.activeElement.tagName === 'BUTTON')) {
+      e.preventDefault();
+      startGame();
+    }
+  });
+
+  if (matchMedia('(min-width: 700px)').matches) $('rules').open = true;
+  setUI();
+  idleText();
+  renderAnswers();
+  updateTug();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

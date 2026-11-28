@@ -1,18 +1,31 @@
-# Bitva mozků
+# Příšerné hry
 
-Mozková kůra bojuje proti plazímu mozku. Každému z nich pomáhá malý dopamín,
-jeden hodný a jeden zlý.
-
-- **BOOST** vedle každého mozku mu přidá 10 životů.
-- **FIGHT!** uprostřed spustí souboj. Vyhraje ten, kdo má víc životů,
-  a ten, kdo prohraje, se vypaří. Při stejném počtu životů je remíza
-  a vypaří se oba. Tlačítkem **ZNOVU** se hraje další kolo.
-- Když ťukneš na bojovníka, mozková kůra se promění na plazí mozek a naopak
-  (i se svými životy) a dopamíni se taky promění: hodný se stane zlým a zlý hodným.
+Hry s příšerami, které vymýšlí malý autor. Začíná se na rozcestníku `index.html`,
+odkud se otevírají jednotlivé hry; každá hra má nahoře odkaz **← Všechny hry**.
 
 Spuštění: otevři soubor `index.html` v prohlížeči.
 
-# Souboj o strom
+## Příšerné počty (`priserne-pocty.html`)
+
+Huňáč a Chrupák přetahují lano nad bažinou se zeleným slizem. Kdo dřív spočítá
+příklad, přitáhne lano k sobě. Kdo stáhne soupeře do bažiny, vyhraje: soupeř spadne
+do slizu, vyletí z něj duch a vykoukne krokodýl.
+
+- Po **START** se ukáže příklad a hra ho přečte nahlas česky („Kolik je 3 plus 4?“).
+- Oba hráči vidí stejné **čtyři výsledky** seřazené od nejmenšího. Výsledek se
+  nevypisuje, jen vybírá, takže není potřeba numerická klávesnice:
+  Huňáč vybírá klávesami **A S D F**, Chrupák klávesami **H J K L**,
+  na mobilu se ťuká na čísla.
+- Kdo první vybere správně, přitáhne lano o krok k sobě a hra řekne celý příklad
+  i s výsledkem („3 plus 4 je 7“). Na vítězství je potřeba být o 5 kroků napřed.
+- Špatná odpověď se přeškrtne a hráč musí 1,5 sekundy počkat, takže hádání
+  se nevyplácí.
+- **Příklady:** jen plus do 10, plus a mínus do 10, nebo plus a mínus do 20.
+- **Proti počítači** hraje Chrupáka počítač (slabý, střední, silný). Začne počítat
+  až po přečtení příkladu a občas se splete.
+- Když ťukneš na příšeru před startem, změní barvu.
+
+## Souboj o strom (`souboj-o-strom.html`)
 
 Dvě příšery, Huňáč a Chrupák, třesou jedním stromem. Silnější vyhraje, slabší umře.
 
@@ -51,4 +64,14 @@ Dvě příšery, Huňáč a Chrupák, třesou jedním stromem. Silnější vyhra
   („To je ef. Hledej dé.“).
 - Když ťukneš na příšeru před startem, změní barvu.
 
-Spuštění: otevři soubor `souboj-o-strom.html` v prohlížeči.
+## Bitva mozků (`bitva-mozku.html`)
+
+Mozková kůra bojuje proti plazímu mozku. Každému z nich pomáhá malý dopamín,
+jeden hodný a jeden zlý.
+
+- **BOOST** vedle každého mozku mu přidá 10 životů.
+- **FIGHT!** uprostřed spustí souboj. Vyhraje ten, kdo má víc životů,
+  a ten, kdo prohraje, se vypaří. Při stejném počtu životů je remíza
+  a vypaří se oba. Tlačítkem **ZNOVU** se hraje další kolo.
+- Když ťukneš na bojovníka, mozková kůra se promění na plazí mozek a naopak
+  (i se svými životy) a dopamíni se taky promění: hodný se stane zlým a zlý hodným.
