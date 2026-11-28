@@ -8,18 +8,24 @@ Spuštění: otevři soubor `index.html` v prohlížeči.
 ## Příšerné počty (`priserne-pocty.html`)
 
 Huňáč a Chrupák přetahují lano nad bažinou se zeleným slizem. Kdo dřív spočítá
-příklad, přitáhne lano k sobě. Kdo stáhne soupeře do bažiny, vyhraje: soupeř spadne
-do slizu, vyletí z něj duch a vykoukne krokodýl.
+příklad, přitáhne lano k sobě. Kdo prohraje, spadne do slizu, vyletí z něj duch
+a vykoukne krokodýl.
 
+- Kolo má **10 příkladů** (nahoře je vidět „Příklad 3 z 10“). Po nich stáhne
+  do bažiny ten, kdo má lano na své straně. Při remíze rozhodne jeden příklad
+  navíc. Kdo je o 10 dílků napřed, vyhraje hned.
 - Po **START** se ukáže příklad a hra ho přečte nahlas česky („Kolik je 3 plus 4?“).
 - Oba hráči vidí stejné **čtyři výsledky** seřazené od nejmenšího. Výsledek se
   nevypisuje, jen vybírá, takže není potřeba numerická klávesnice:
   Huňáč vybírá klávesami **A S D F**, Chrupák klávesami **H J K L**,
   na mobilu se ťuká na čísla.
-- Kdo první vybere správně, přitáhne lano o krok k sobě a hra řekne celý příklad
-  i s výsledkem („3 plus 4 je 7“). Na vítězství je potřeba být o 5 kroků napřed.
-- Špatná odpověď se přeškrtne a hráč musí 1,5 sekundy počkat, takže hádání
-  se nevyplácí.
+- **Rychlost se počítá:** kdo odpoví správně do 4 sekund, přitáhne lano o 3,
+  do 8 sekund o 2, později o 1. Pod příkladem ubíhá čas a je vidět, kolik se
+  právě dá získat. Na příklad je 15 sekund; když to nikdo nestihne, hra řekne
+  výsledek a jde se dál.
+- **Chyba:** odpověď se přeškrtne, lano ujede o 2 k soupeři a hráč musí
+  2,5 sekundy počkat.
+- Na konci hra ukáže, za jak dlouho každý v průměru počítal.
 - **Příklady:** jen plus do 10, plus a mínus do 10, nebo plus a mínus do 20.
 - **Proti počítači** hraje Chrupáka počítač (slabý, střední, silný). Začne počítat
   až po přečtení příkladu a občas se splete.

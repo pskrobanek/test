@@ -92,6 +92,10 @@
   .who.right { align-items: flex-end; text-align: right; }
   .who .name { font-weight: 800; font-size: 1.15rem; line-height: 1; color: var(--mc); }
   .who .score { font-size: .85rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .mid-col { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+  .mid-col .track { align-self: stretch; }
+  .round { font-weight: 800; font-size: .85rem; line-height: 1.1; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .round.sudden { color: var(--gold); }
   .track {
     position: relative; height: 26px; border-radius: 999px;
     background:
@@ -139,6 +143,11 @@
   .board .big { font-weight: 800; font-size: clamp(1.6rem, 7vw, 4rem); line-height: 1.05; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--bigc, var(--ink)); }
   .board .small { font-size: clamp(.8rem, 2.4vw, 1.15rem); line-height: 1.25; color: var(--ink-soft); text-wrap: balance; }
   .board .small:empty { display: none; }
+  /* čas na příklad: barva a číslo ukazují, kolik se teď dá přitáhnout */
+  .timer { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 6px 0 2px; }
+  .timer .bar { position: relative; width: min(220px, 36vw); height: 12px; border-radius: 999px; background: rgba(243, 247, 238, .14); overflow: hidden; }
+  .timer .bar b { position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: inherit; background: var(--tc, var(--good)); }
+  .timer .pull { min-width: 2ch; font-weight: 800; font-size: clamp(.95rem, 2.8vw, 1.3rem); line-height: 1; color: var(--tc, var(--good)); font-variant-numeric: tabular-nums; }
 
   /* odpovědi */
   .controls { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: stretch; margin-top: auto; }
@@ -251,7 +260,10 @@
 
   <div class="tug" id="tug">
     <div class="who left" data-side="L"><span class="name">Huňáč</span><span class="score" id="scoreL">správně 0</span></div>
-    <div class="track" id="track" aria-label="Kdo vede v přetahované"><i class="mid"></i><b class="knot" id="knot"></b></div>
+    <div class="mid-col">
+      <div class="track" id="track" aria-label="Kdo vede v přetahované"><i class="mid"></i><b class="knot" id="knot"></b></div>
+      <span class="round" id="round">10 příkladů</span>
+    </div>
     <div class="who right" data-side="R"><span class="name">Chrupák</span><span class="score" id="scoreR">správně 0</span></div>
   </div>
 
@@ -343,10 +355,11 @@
     <div class="board" id="board" aria-live="polite">
       <div class="big" id="boardBig">Připraveni?</div>
       <div class="small" id="boardSmall">Zmáčkněte START.</div>
+      <div class="timer" id="timer" hidden><span class="bar"><b id="timerFill"></b></span><span class="pull" id="timerPull">+3</span></div>
     </div>
   </div>
 
-  <details class="hint" id="rules"><summary>Jak se hraje</summary><p>Po startu se ukáže příklad a hra ho přečte nahlas. Oba hráči vidí stejné čtyři výsledky.<span class="kbd-only"> Huňáč vybírá klávesami A S D F, Chrupák klávesami H J K L.</span> Na mobilu se ťuká na čísla. Kdo první vybere správný výsledek, přitáhne lano k sobě. Za špatnou odpověď musíš chvilku počkat. Kdo stáhne soupeře do bažiny, vyhrál. Ťuknutím na příšeru změníš její barvu.</p></details>
+  <details class="hint" id="rules"><summary>Jak se hraje</summary><p>Kolo má 10 příkladů. Každý příklad se ukáže, hra ho přečte nahlas a oba hráči vidí stejné čtyři výsledky.<span class="kbd-only"> Huňáč vybírá klávesami A S D F, Chrupák klávesami H J K L.</span> Na mobilu se ťuká na čísla. Kdo první vybere správný výsledek, přitáhne lano k sobě: do 4 sekund o 3, do 8 sekund o 2, později o 1. Za chybu ujede lano o 2 k soupeři a chvíli musíš čekat. Po 10 příkladech stáhne do bažiny ten, kdo má lano na své straně; kdo je o 10 napřed, vyhraje hned. Ťuknutím na příšeru změníš její barvu.</p></details>
 
   <div class="controls">
     <div class="answers left waiting" id="ansL" data-side="L" role="group" aria-label="Odpovědi Huňáče"></div>
@@ -362,9 +375,17 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const GROUND = 360, PIT_C = 400, PIT_L = 330, PIT_R = 470;
   const BASE = { L: 230, R: 570 };  // kde příšery stojí na začátku
-  const STEP_PX = 26;               // o kolik je lano přitáhne za jeden správný výsledek
-  const WIN = 5;                    // kolik kroků k vítězství
-  const BLOCK_MS = 1500;            // jak dlouho čeká, kdo odpověděl špatně
+  const STEP_PX = 13;               // o kolik se příšery posunou za jeden dílek lana
+  const WIN = 10;                   // o kolik dílků musí být někdo napřed, aby vyhrál hned
+  const ROUNDS = 10;                // příkladů v jednom kole; pak vyhraje, kdo má lano na své straně
+  const LIMIT_MS = 15000;           // čas na jeden příklad
+  const SPEED = [                   // čím rychleji, tím víc lano přitáhne
+    { ms: 4000, pull: 3, word: 'Bleskově!', color: '#86e57a' },
+    { ms: 8000, pull: 2, word: 'Rychle!', color: '#ffcf3a' },
+    { ms: Infinity, pull: 1, word: 'Správně!', color: '#ff9f5a' },
+  ];
+  const PENALTY = 2;                // o kolik dílků ujede lano k soupeři za chybu
+  const BLOCK_MS = 2500;            // jak dlouho čeká, kdo odpověděl špatně
   const NAMES = { L: 'Huňáč', R: 'Chrupák' };
   const KEYS = { L: ['KeyA', 'KeyS', 'KeyD', 'KeyF'], R: ['KeyH', 'KeyJ', 'KeyK', 'KeyL'] };
   const KEY_LABELS = { L: ['A', 'S', 'D', 'F'], R: ['H', 'J', 'K', 'L'] };
@@ -377,9 +398,9 @@
     { b: '#f3cf35', d: '#a4830b', l: '#fff4c2' },
   ];
   const LEVELS = [ // počítač: za jak dlouho odpoví (ms, až po přečtení příkladu) a jak často se splete
-    { name: 'slabý', delay: [3800, 6000], err: 0.25 },
-    { name: 'střední', delay: [2400, 4200], err: 0.12 },
-    { name: 'silný', delay: [1300, 2500], err: 0.04 },
+    { name: 'slabý', delay: [3800, 6500], err: 0.2 },
+    { name: 'střední', delay: [2200, 4500], err: 0.1 },
+    { name: 'silný', delay: [1000, 2600], err: 0.03 },
   ];
   const MATH = [
     { name: '+ do 10', ops: ['+'], max: 10 },
@@ -399,7 +420,8 @@
     sound: store.get('sound', true) !== false,
     k: 0, score: { L: 0, R: 0 },
     prob: null, right: null, tried: { L: new Set(), R: new Set() }, blocked: { L: 0, R: 0 },
-    cpuAt: 0, askId: 0, ropeOff: false, nextCroc: performance.now() + 6000,
+    cpuAt: 0, askId: 0, ropeOff: false,
+    round: 0, askAt: 0, times: { L: [], R: [] }, nextCroc: performance.now() + 6000,
     timers: [],
   };
 
@@ -706,17 +728,20 @@
       btns[side].forEach((b, i) => {
         b.querySelector('.val').textContent = S.prob ? S.prob.options[i] : '?';
         b.classList.toggle('wrong', !!S.prob && S.tried[side].has(i));
-        b.classList.toggle('right', !!S.right && S.right.side === side && S.right.i === i);
+        b.classList.toggle('right', !!S.right && (S.right.side === side || S.right.side === 'both') && S.right.i === i);
       });
     }
   }
   function updateTug() {
     $('knot').style.left = (50 + S.k * (44 / WIN)) + '%';
+    const r = $('round'), sudden = S.round > ROUNDS;
+    r.textContent = !S.round ? ROUNDS + ' příkladů' : sudden ? 'Rozhodující příklad' : 'Příklad ' + S.round + ' z ' + ROUNDS;
+    r.classList.toggle('sudden', sudden);
     $('scoreL').textContent = 'správně ' + S.score.L;
     $('scoreR').textContent = 'správně ' + S.score.R;
   }
   const track = $('track');
-  for (let k = -WIN; k <= WIN; k++) {
+  for (let k = -WIN + 2; k <= WIN - 2; k += 2) {
     if (k === 0) continue;
     const t = document.createElement('i');
     t.className = 'tick';
@@ -824,6 +849,7 @@
     S.k = 0; S.score = { L: 0, R: 0 }; S.lock = false;
     S.prob = null; S.right = null; S.tried = { L: new Set(), R: new Set() }; S.blocked = { L: 0, R: 0 };
     S.cpuAt = 0; S.ropeOff = false;
+    S.round = 0; S.times = { L: [], R: [] };
     for (const m of [M.L, M.R]) {
       m.fallAt = m.winAt = 0; m.jerk = m.lean = 0;
       m.cx = BASE[m.side]; m.cy = GROUND;
@@ -854,8 +880,28 @@
     const d = LEVELS[S.level].delay;
     S.cpuAt = performance.now() + (extra || 0) + rnd(d[0], d[1]);
   }
+  const secs = (ms) => (ms / 1000).toFixed(1).replace('.', ',') + ' s';
+  function next() { // další příklad, nebo konec kola
+    if (Math.abs(S.k) >= WIN) { finish(S.k < 0 ? 'L' : 'R'); return; }
+    if (S.round >= ROUNDS && S.k !== 0) { endOfRounds(S.k < 0 ? 'L' : 'R'); return; }
+    ask();
+  }
+  function endOfRounds(side) {
+    // příklady došly: kdo má lano na své straně, stáhne soupeře do bažiny
+    S.state = 'point';
+    say('Konec příkladů!', NAMES[side] + ' má lano na své straně a stahuje soupeře do bažiny!', side);
+    speak('Konec příkladů. ' + NAMES[side] + ' vede!');
+    S.k = side === 'L' ? -WIN : WIN;
+    M[side].lean = 1; M[other(side)].jerk = 1;
+    sfx.pull();
+    updateTug();
+    later(() => finish(side), 1300);
+    setUI();
+  }
   function ask() {
     S.state = 'ask';
+    S.round++;
+    S.askAt = performance.now();
     S.prob = makeProblem();
     S.right = null;
     S.tried = { L: new Set(), R: new Set() };
@@ -863,7 +909,8 @@
     S.cpuAt = 0;
     const id = ++S.askId, p = S.prob;
     renderAnswers();
-    say(`${p.a} ${p.op} ${p.b} = ?`, '');
+    updateTug();
+    say(`${p.a} ${p.op} ${p.b} = ?`, S.round > ROUNDS ? 'Rozhodující příklad!' : '');
     // příklad přečte nahlas; počítač začne počítat až potom
     speak(`Kolik je ${p.a} ${opWord(p.op)} ${p.b}?`, () => {
       if (S.state === 'ask' && S.askId === id && S.mode === 'cpu' && !S.cpuAt) armCpu();
@@ -875,14 +922,22 @@
     const now = performance.now();
     if (now < S.blocked[side] || S.tried[side].has(i)) return;
     if (S.prob.options[i] === S.prob.c) { point(side, i); return; }
-    // špatně: tahle odpověď je přeškrtnutá a hráč chvilku čeká
+    // chyba: odpověď se přeškrtne, lano ujede k soupeři a hráč chvíli čeká
     S.tried[side].add(i);
     S.blocked[side] = now + BLOCK_MS;
+    S.k = clamp(S.k + (side === 'L' ? PENALTY : -PENALTY), -WIN, WIN);
     renderAnswers();
+    updateTug();
     later(renderAnswers, BLOCK_MS + 30);
-    M[side].jerk = 1;
-    pop('Vedle!', headX(side), 140, '#ffb3bc', 1000);
-    sfx.buzz();
+    M[side].jerk = 1; M[other(side)].lean = 1;
+    pop('Chyba! −' + PENALTY, headX(side), 140, '#ffb3bc', 1300);
+    sfx.buzz(); sfx.pull();
+    if (Math.abs(S.k) >= WIN) { // chybou se nechal stáhnout až k bažině
+      S.state = 'point'; S.cpuAt = 0;
+      later(() => finish(other(side)), 900);
+      setUI();
+      return;
+    }
     if (side === 'R' && S.mode === 'cpu') armCpu(BLOCK_MS);
   }
   function point(side, i) {
@@ -890,17 +945,32 @@
     S.cpuAt = 0;
     S.right = { side, i };
     S.score[side]++;
-    S.k += side === 'L' ? -1 : 1;
+    const took = performance.now() - S.askAt;
+    const sp = SPEED.find((x) => took <= x.ms);
+    S.times[side].push(took);
+    S.k = clamp(S.k + (side === 'L' ? -sp.pull : sp.pull), -WIN, WIN);
     const w = M[side], l = M[other(side)], p = S.prob;
     w.lean = 1; l.jerk = 1;
     renderAnswers();
     updateTug();
     sfx.right(); sfx.pull();
-    say(`${p.a} ${p.op} ${p.b} = ${p.c}`, NAMES[side] + ' to spočítal!', side);
+    say(`${p.a} ${p.op} ${p.b} = ${p.c}`, NAMES[side] + ' to spočítal za ' + secs(took) + ' a přitáhl o ' + sp.pull + '!', side);
     speak(`${p.a} ${opWord(p.op)} ${p.b} je ${p.c}.`);
-    pop('Správně!', headX(side), 140, '#c8ffb0', 1000);
+    pop(sp.word + ' +' + sp.pull, headX(side), 140, sp.color, 1300);
     if (Math.abs(S.k) >= WIN) later(() => finish(side), 900);
-    else later(ask, 1900);
+    else later(next, 1900);
+    setUI();
+  }
+  function timeout() { // nikdo to nestihl
+    S.state = 'point';
+    S.cpuAt = 0;
+    const p = S.prob;
+    S.right = { side: 'both', i: p.options.indexOf(p.c) };
+    renderAnswers();
+    say(`${p.a} ${p.op} ${p.b} = ${p.c}`, 'Čas vypršel, lano se nepohnulo.');
+    speak(`Čas vypršel. ${p.a} ${opWord(p.op)} ${p.b} je ${p.c}.`);
+    sfx.buzz();
+    later(next, 2400);
     setUI();
   }
   function finish(side) {
@@ -912,7 +982,8 @@
     l.wrap.setAttribute('clip-path', 'url(#pitClip)');
     l.root.classList.add('is-dead');
     sfx.fall();
-    say(NAMES[side] + ' vyhrál!', NAMES[l.side] + ' spadl do bažiny.', side);
+    const avg = (sd) => S.times[sd].length ? secs(S.times[sd].reduce((a, b) => a + b, 0) / S.times[sd].length) : 'nic';
+    say(NAMES[side] + ' vyhrál!', `${NAMES[l.side]} spadl do bažiny. Průměrný čas: ${NAMES.L} ${avg('L')}, ${NAMES.R} ${avg('R')}.`, side);
     later(splash, 430);
     later(() => { S.ropeOff = true; w.winAt = performance.now(); w.root.classList.add('is-winner'); }, 900);
     later(() => sfx.fanfare(), 1100);
@@ -939,7 +1010,7 @@
       // vítěz kola se zaklání, soupeř klopýtne k bažině
       rot = -m.lean * 12 + m.jerk * 9;
       pivX = m.lean > m.jerk ? -40 : 30;
-      const edge = (m.side === 'L' && S.k >= WIN - 1) || (m.side === 'R' && S.k <= -(WIN - 1));
+      const edge = (m.side === 'L' && S.k >= WIN - 2) || (m.side === 'R' && S.k <= -(WIN - 2));
       m.root.classList.toggle('is-worried', edge && S.state !== 'over');
       if (edge && !reduce) rot += 4 + Math.sin(t * 11) * 6; // balancuje na okraji
     }
@@ -969,6 +1040,7 @@
 
   const ropeG = $('rope'), ropeO = $('ropeO'), ropeI = $('ropeI'), bow = $('bow'), slime = $('slime');
   const crocG = $('croc'), crocPupL = $('crocPupL'), crocPupR = $('crocPupR');
+  const timerEl = $('timer'), timerFill = $('timerFill'), timerPull = $('timerPull');
   const surf = (x, t) => 402 + Math.sin(x * 0.08 + t * 2.2) * 2.4 + Math.sin(x * 0.031 - t * 1.3) * 1.8;
   let last = performance.now();
   function frame(now) {
@@ -986,6 +1058,20 @@
         : p.options.indexOf(p.c);
       hitBtn('R', i);
       answer('R', i);
+    }
+
+    // čas na příklad
+    const asking = S.state === 'ask';
+    if (timerEl.hidden === asking) timerEl.hidden = !asking;
+    if (asking) {
+      const took = now - S.askAt;
+      if (took >= LIMIT_MS) timeout();
+      else {
+        const sp = SPEED.find((x) => took <= x.ms);
+        timerFill.style.width = (100 * (1 - took / LIMIT_MS)).toFixed(1) + '%';
+        timerEl.style.setProperty('--tc', sp.color);
+        timerPull.textContent = '+' + sp.pull;
+      }
     }
 
     updateMonster(M.L, now, dt, t);
