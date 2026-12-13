@@ -5,23 +5,25 @@ odkud se otevírají jednotlivé hry; každá hra má nahoře odkaz **← Všech
 
 Spuštění: otevři soubor `index.html` v prohlížeči.
 
-## Jednorožčí závod (`jednorozci.html`)
+## Jednorožčí souboj (`jednorozci.html`)
 
-Hra pro nejmenší (od 3 let) na poznávání tvarů. Dva jednorožci, Jahůdka a Borůvka,
-jdou každý po své cestičce z kamínků k duhovému zámku. Nikdo neprohrává ošklivě:
-kdo dojde první, dostane hvězdu, a druhý jednorožec pak dojde taky.
+Jednorožci Jahůdka a Borůvka stojí proti sobě a každá má nad hlavou svoje písmenko
+(písmenka obou jsou vždy různá a každá postupně projde celou abecedu).
 
-- Na každém kamínku je tvar (kruh, čtverec, trojúhelník, srdíčko, hvězda).
-  Hráč ťukne na stejný tvar mezi svými velkými tlačítky a jeho jednorožec
-  na kamínek dojde a tvar sebere. Tlačítka mají tvary pořád na stejném místě.
-- Špatný tvar: jednorožec zavrtí hlavou a chvilku se čeká, hra řekne, co to
-  bylo za tvar („To je čtverec.“).
-- Hra mluví česky: ptá se „Kde je kruh?“ a když dítě 5 sekund neví,
-  správné tlačítko se rozzáří a hra napoví.
-- **S Borůvkou**: dítě hraje za Jahůdku, Borůvku vede počítač (pomalá,
-  střední, rychlá). **2 hráči**: každý má svá tlačítka; na klávesnici
-  Jahůdka A S D F G, Borůvka H J K L Ů.
-- **Tvary: 3, 4 nebo 5** – na začátek jen kruh, čtverec a trojúhelník.
+- Kdo svoje písmenko zmáčkne na klávesnici, jeho jednorožec skloní hlavu, vyrazí
+  a rohem zasáhne soupeře. Na mobilu a tabletu vybírá ze tří velkých písmenek.
+- Zasažený jednorožec přijde o jedno z 5 srdíček a krvácí: cákne krev, z ran
+  kapou kapky a pod ním roste louže. Komu dojdou srdíčka, padne s křížky
+  v očích a vítězka dostane hvězdu.
+- Špatné písmenko: jednorožec sekundu čeká a hra poradí („To je á. Hledej dé.“).
+  Ve dvou na jedné klávesnici patří písmenko tomu, komu bylo dané, takže kdo
+  zmáčkne písmenko soupeře, nechá zaútočit jeho.
+- Hra mluví česky („Najdi dé!“, „Zásah! Teď ká.“) a když dítě 5 sekund neví,
+  napoví a správné písmenko se rozzáří.
+- **S Borůvkou**: Borůvku vede počítač (pomalá, střední, rychlá). **2 hráči**:
+  každý má svůj panel.
+- **Krev: zapnutá / vypnutá** – vypnutá krev se mění na hvězdičky a místo ran
+  jsou náplasti.
 - Ťuknutím na jednorožce před startem zařehtá a poskočí.
 
 ## Příšerné počty (`priserne-pocty.html`)
