@@ -1,9 +1,28 @@
 # Příšerné hry
 
-Hry s příšerami, které vymýšlí malý autor. Začíná se na rozcestníku `index.html`,
+Hry s příšerami a jednorožci pro malé hráče. Začíná se na rozcestníku `index.html`,
 odkud se otevírají jednotlivé hry; každá hra má nahoře odkaz **← Všechny hry**.
 
 Spuštění: otevři soubor `index.html` v prohlížeči.
+
+## Jednorožčí závod (`jednorozci.html`)
+
+Hra pro nejmenší (od 3 let) na poznávání tvarů. Dva jednorožci, Jahůdka a Borůvka,
+jdou každý po své cestičce z kamínků k duhovému zámku. Nikdo neprohrává ošklivě:
+kdo dojde první, dostane hvězdu, a druhý jednorožec pak dojde taky.
+
+- Na každém kamínku je tvar (kruh, čtverec, trojúhelník, srdíčko, hvězda).
+  Hráč ťukne na stejný tvar mezi svými velkými tlačítky a jeho jednorožec
+  na kamínek dojde a tvar sebere. Tlačítka mají tvary pořád na stejném místě.
+- Špatný tvar: jednorožec zavrtí hlavou a chvilku se čeká, hra řekne, co to
+  bylo za tvar („To je čtverec.“).
+- Hra mluví česky: ptá se „Kde je kruh?“ a když dítě 5 sekund neví,
+  správné tlačítko se rozzáří a hra napoví.
+- **S Borůvkou**: dítě hraje za Jahůdku, Borůvku vede počítač (pomalá,
+  střední, rychlá). **2 hráči**: každý má svá tlačítka; na klávesnici
+  Jahůdka A S D F G, Borůvka H J K L Ů.
+- **Tvary: 3, 4 nebo 5** – na začátek jen kruh, čtverec a trojúhelník.
+- Ťuknutím na jednorožce před startem zařehtá a poskočí.
 
 ## Příšerné počty (`priserne-pocty.html`)
 

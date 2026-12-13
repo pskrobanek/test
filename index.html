@@ -48,7 +48,9 @@
   h1 span { color: var(--gold); }
   .sub { margin: 0; color: var(--ink-soft); font-size: clamp(1rem, 2.6vw, 1.2rem); max-width: 46ch; text-wrap: balance; }
 
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  @media (min-width: 600px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1020px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .card {
     position: relative;
     display: flex; flex-direction: column;
@@ -100,12 +102,51 @@
 <div class="wrap">
   <header>
     <h1>Příšerné <span>hry</span></h1>
-    <p class="sub">Hry s příšerami pro dva hráče nebo proti počítači. Vyber si, na co máš chuť.</p>
+    <p class="sub">Hry s příšerami a jednorožci pro dva hráče nebo proti počítači. Vyber si, na co máš chuť.</p>
   </header>
 
   <main class="grid">
-    <a class="card" href="priserne-pocty.html" style="--c: #86e57a">
+    <a class="card" href="jednorozci.html" style="--c: #ff8fc0">
       <span class="badge">Nová</span>
+      <svg viewBox="0 0 320 180" aria-hidden="true">
+        <defs>
+          <linearGradient id="uSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aee3ff"/><stop offset="1" stop-color="#ffe3f1"/></linearGradient>
+        </defs>
+        <rect width="320" height="180" fill="url(#uSky)"/>
+        <g fill="none" stroke-width="7" opacity=".8">
+          <path d="M30,150 A130,110 0 0 1 290,150" stroke="#ff7b7b"/><path d="M37,150 A123,103 0 0 1 283,150" stroke="#ffe066"/>
+          <path d="M44,150 A116,96 0 0 1 276,150" stroke="#8fe388"/><path d="M51,150 A109,89 0 0 1 269,150" stroke="#7cc7ff"/>
+        </g>
+        <path d="M0,140 C100,130 220,132 320,140 L320,180 L0,180 Z" fill="#9fe39a"/>
+        <rect x="10" y="150" width="300" height="10" rx="5" fill="#fbeccd"/>
+        <g transform="translate(96 156) scale(.78)">
+          <path d="M-40,-64 C-58,-74 -72,-60 -68,-44" fill="none" stroke="#ff4f8b" stroke-width="10" stroke-linecap="round"/>
+          <path d="M-40,-58 C-56,-62 -64,-48 -60,-36" fill="none" stroke="#c58bff" stroke-width="8" stroke-linecap="round"/>
+          <rect x="-32" y="-42" width="12" height="42" rx="6" fill="#f1d9e6"/><rect x="16" y="-42" width="12" height="42" rx="6" fill="#f1d9e6"/>
+          <rect x="-22" y="-42" width="12" height="42" rx="6" fill="#fff5fa" stroke="#d79ab9" stroke-width="2.5"/><rect x="26" y="-42" width="12" height="42" rx="6" fill="#fff5fa" stroke="#d79ab9" stroke-width="2.5"/>
+          <ellipse cx="0" cy="-56" rx="44" ry="26" fill="#fff5fa" stroke="#d79ab9" stroke-width="3"/>
+          <path d="M18,-72 C24,-96 34,-110 46,-118 L64,-104 C54,-92 46,-78 42,-60 Z" fill="#fff5fa" stroke="#d79ab9" stroke-width="3"/>
+          <circle cx="40" cy="-124" r="9" fill="#ff4f8b"/><circle cx="32" cy="-114" r="9.5" fill="#ff9ccc"/><circle cx="25" cy="-102" r="9.5" fill="#c58bff"/><circle cx="20" cy="-89" r="9" fill="#ff4f8b"/>
+          <ellipse cx="56" cy="-110" rx="20" ry="16" fill="#fff5fa" stroke="#d79ab9" stroke-width="3"/>
+          <ellipse cx="72" cy="-100" rx="13" ry="11" fill="#ffe3ef" stroke="#d79ab9" stroke-width="2.5"/>
+          <path d="M53,-125 L60,-161 L66,-123 Z" fill="#ffd54a" stroke="#d9a400" stroke-width="2"/>
+          <ellipse cx="58" cy="-112" rx="4.2" ry="5.2" fill="#3b2350"/><circle cx="65" cy="-104" r="4.5" fill="#ff9cc5" opacity=".7"/>
+        </g>
+        <g transform="translate(196 132)"><circle r="17" fill="#f2484f" stroke="#b8222b" stroke-width="3"/></g>
+        <g transform="translate(240 132)"><rect x="-16" y="-16" width="32" height="32" rx="5" fill="#3b82f6" stroke="#1d4fb8" stroke-width="3"/></g>
+        <g transform="translate(284 134)"><path d="M0,-18 L19,15 L-19,15 Z" fill="#22b35e" stroke="#13783c" stroke-width="3" stroke-linejoin="round"/></g>
+        <path transform="translate(270 40)" d="M0,-20 L5.5,-6 L20.5,-5.2 L8.9,4.4 L12.7,18.9 L0,10.8 L-12.7,18.9 L-8.9,4.4 L-20.5,-5.2 L-5.5,-6 Z" fill="#ffc21f" stroke="#c98a00" stroke-width="3" stroke-linejoin="round"/>
+      </svg>
+      <div class="body">
+        <h2>Jednorožčí závod</h2>
+        <p>Pro nejmenší. Jahůdka a Borůvka jdou k duhovému zámku. Najdi stejný tvar a jednorožec udělá krok.</p>
+        <div class="tags"><span>tvary</span><span>od 3 let</span><span>s Borůvkou</span><span>2 hráči</span></div>
+        <span class="play">Hrát</span>
+      </div>
+    </a>
+
+    <a class="card" href="priserne-pocty.html" style="--c: #86e57a">
+      <span class="badge done">Hotová</span>
       <svg viewBox="0 0 320 180" aria-hidden="true">
         <defs>
           <linearGradient id="nSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1830"/><stop offset="1" stop-color="#2a5662"/></linearGradient>
