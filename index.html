@@ -50,7 +50,7 @@
 
   .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
   @media (min-width: 600px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 1020px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (min-width: 1020px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .card {
     position: relative;
     display: flex; flex-direction: column;
@@ -92,9 +92,9 @@
     box-shadow: 0 3px 0 rgba(0, 0, 0, .3);
   }
   .badge.done { background: var(--ink); }
-  .card.next { grid-column: 1 / -1; border-style: dashed; background: transparent; box-shadow: none; }
-  .card.next .body { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; text-align: center; padding: 14px 18px; }
-  .card.next .plus { font-weight: 800; font-size: 2.6rem; line-height: 1; color: var(--gold); }
+  .card.next { border-style: dashed; background: transparent; box-shadow: none; min-height: 180px; }
+  .card.next .body { align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 18px; }
+  .card.next .plus { font-weight: 800; font-size: 3.4rem; line-height: 1; color: var(--gold); }
   .card.next h2 { color: var(--ink); font-size: 1.5rem; }
   @media (prefers-reduced-motion: reduce) { .card { transition: none; } a.card:hover { transform: none; } }
 </style>
@@ -102,12 +102,63 @@
 <div class="wrap">
   <header>
     <h1>Příšerné <span>hry</span></h1>
-    <p class="sub">Hry s příšerami a jednorožci pro dva hráče nebo proti počítači. Vyber si, na co máš chuť.</p>
+    <p class="sub">Hry s příšerami, jednorožci a sněhuláky pro dva hráče nebo proti počítači. Vyber si, na co máš chuť.</p>
   </header>
 
   <main class="grid">
-    <a class="card" href="jednorozci.html" style="--c: #ff8fc0">
+    <a class="card" href="snehulaci.html" style="--c: #7fb4ff">
       <span class="badge">Nová</span>
+      <svg viewBox="0 0 320 180" aria-hidden="true">
+        <defs>
+          <linearGradient id="sSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe1ff"/><stop offset="1" stop-color="#eef7ff"/></linearGradient>
+        </defs>
+        <rect width="320" height="180" fill="url(#sSky)"/>
+        <path d="M0,120 L50,80 L90,105 L150,60 L210,110 L260,74 L320,100 L320,180 L0,180 Z" fill="#d5e4f5"/>
+        <path d="M0,140 C100,130 220,132 320,138 L320,180 L0,180 Z" fill="#f8fbff"/>
+        <g transform="translate(84 170) scale(.6)">
+          <path d="M-22,-112 L-56,-132" stroke="#6b4423" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="0" cy="-42" r="42" fill="#ffffff" stroke="#b9cde4" stroke-width="3"/>
+          <circle cx="2" cy="-108" r="31" fill="#ffffff" stroke="#b9cde4" stroke-width="3"/>
+          <circle cx="15" cy="-120" r="3.8" fill="#2c2f3a"/><circle cx="19" cy="-105" r="3.8" fill="#2c2f3a"/>
+          <circle cx="4" cy="-160" r="24" fill="#ffffff" stroke="#b9cde4" stroke-width="3"/>
+          <path d="M-22,-142 Q4,-130 30,-142 L30,-133 Q4,-121 -22,-133 Z" fill="#e8423f" stroke="#a82421" stroke-width="2"/>
+          <path d="M-20,-174 C-19,-199 27,-201 28,-174 Z" fill="#e8423f" stroke="#a82421" stroke-width="2.5"/>
+          <rect x="-22" y="-178" width="52" height="9" rx="4.5" fill="#a82421"/>
+          <circle cx="4" cy="-200" r="7.5" fill="#ffffff" stroke="#b9cde4" stroke-width="2"/>
+          <circle cx="12" cy="-163" r="3.4" fill="#2c2f3a"/><circle cx="23" cy="-161" r="3.1" fill="#2c2f3a"/>
+          <path d="M24,-157 L54,-152 L24,-148 Z" fill="#ff8a2b" stroke="#d0661a" stroke-width="1.5"/>
+          <path d="M22,-112 L58,-134" stroke="#6b4423" stroke-width="5" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(236 170) scale(-.6 .6)">
+          <path d="M-22,-112 L-56,-132" stroke="#6b4423" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="0" cy="-42" r="42" fill="#ffffff" stroke="#b9cde4" stroke-width="3"/>
+          <circle cx="2" cy="-108" r="31" fill="#ffffff" stroke="#b9cde4" stroke-width="3"/>
+          <circle cx="15" cy="-120" r="3.8" fill="#2c2f3a"/><circle cx="19" cy="-105" r="3.8" fill="#2c2f3a"/>
+          <circle cx="4" cy="-160" r="24" fill="#ffffff" stroke="#b9cde4" stroke-width="3"/>
+          <path d="M-22,-142 Q4,-130 30,-142 L30,-133 Q4,-121 -22,-133 Z" fill="#3f7be8" stroke="#2348a8" stroke-width="2"/>
+          <path d="M-20,-174 C-19,-199 27,-201 28,-174 Z" fill="#3f7be8" stroke="#2348a8" stroke-width="2.5"/>
+          <rect x="-22" y="-178" width="52" height="9" rx="4.5" fill="#2348a8"/>
+          <circle cx="4" cy="-200" r="7.5" fill="#ffffff" stroke="#b9cde4" stroke-width="2"/>
+          <circle cx="12" cy="-163" r="3.4" fill="#2c2f3a"/><circle cx="23" cy="-161" r="3.1" fill="#2c2f3a"/>
+          <path d="M24,-157 L54,-152 L24,-148 Z" fill="#ff8a2b" stroke="#d0661a" stroke-width="1.5"/>
+          <path d="M22,-112 L58,-134" stroke="#6b4423" stroke-width="5" stroke-linecap="round"/>
+        </g>
+        <circle cx="160" cy="92" r="7" fill="#ffffff" stroke="#b9cde4" stroke-width="2"/>
+        <path d="M128,104 Q140,92 150,92" fill="none" stroke="#b9cde4" stroke-width="2" stroke-dasharray="3 4"/>
+        <circle cx="30" cy="30" r="1.8" fill="#ffffff"/><circle cx="70" cy="18" r="2.2" fill="#ffffff"/><circle cx="250" cy="22" r="1.8" fill="#ffffff"/><circle cx="296" cy="50" r="2.2" fill="#ffffff"/><circle cx="200" cy="40" r="1.6" fill="#ffffff"/>
+        <g transform="translate(104 32)"><circle r="20" fill="#ffffff" stroke="#e8423f" stroke-width="4"/><text y="9" text-anchor="middle" font-family="Baloo 2, Arial Rounded MT Bold, sans-serif" font-weight="800" font-size="27" fill="#e8423f">S</text></g>
+        <g transform="translate(206 32)"><circle r="20" fill="#ffffff" stroke="#3f7be8" stroke-width="4"/><text y="9" text-anchor="middle" font-family="Baloo 2, Arial Rounded MT Bold, sans-serif" font-weight="800" font-size="27" fill="#3f7be8">N</text></g>
+      </svg>
+      <div class="body">
+        <h2>Sněhulácký souboj</h2>
+        <p>Koulík a Mrazík stojí proti sobě. Zmáčkni svoje písmenko a tvůj sněhulák trefí soupeře sněhovou koulí.</p>
+        <div class="tags"><span>písmenka A–Z</span><span>s Mrazíkem</span><span>2 hráči</span></div>
+        <span class="play">Hrát</span>
+      </div>
+    </a>
+
+    <a class="card" href="jednorozci.html" style="--c: #ff8fc0">
+      <span class="badge done">Hotová</span>
       <svg viewBox="0 0 320 180" aria-hidden="true">
         <defs>
           <linearGradient id="uSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aee3ff"/><stop offset="1" stop-color="#ffe3f1"/></linearGradient>

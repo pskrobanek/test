@@ -1,9 +1,23 @@
 # Příšerné hry
 
-Hry s příšerami a jednorožci pro malé hráče. Začíná se na rozcestníku `index.html`,
+Hry s příšerami, jednorožci a sněhuláky pro malé hráče. Začíná se na rozcestníku `index.html`,
 odkud se otevírají jednotlivé hry; každá hra má nahoře odkaz **← Všechny hry**.
 
 Spuštění: otevři soubor `index.html` v prohlížeči.
+
+## Sněhulácký souboj (`snehulaci.html`)
+
+Stejná hra jako Jednorožčí souboj, jen v zimě se sněhuláky. Koulík (červená čepice
+a šála) a Mrazík (modrá) stojí proti sobě na zasněžené louce a padá sníh.
+
+- Kdo zmáčkne svoje písmenko, jeho sněhulák se napřáhne rukou z větvičky a hodí
+  sněhovou kouli; koule soupeře trefí a rozprskne se.
+- Zasažený sněhulák přijde o srdíčko a krvácí (rána, kapky, louže na sněhu).
+  Komu dojde všech 5 srdíček, rozpadne se: hlava s čepicí spadne a odkutálí se.
+- Písmenka, hlas, nápověda, hra **S Mrazíkem** nebo **2 hráči** a přepínač
+  **Krev** fungují stejně jako u jednorožců (bez krve jsou místo kapek vločky
+  a místo ran náplasti).
+- Ťuknutím na sněhuláka před startem zacinká a poskočí.
 
 ## Jednorožčí souboj (`jednorozci.html`)
 
